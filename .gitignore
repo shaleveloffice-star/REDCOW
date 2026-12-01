@@ -3,9 +3,12 @@ node_modules/
 out/
 dist/
 
-# Accidental Windows " - Copy" project duplicates (never commit)
+# Accidental Windows " - Copy" / "Copy (2)" project duplicates (never commit)
 * - Copy/
-* - Copy.*
+* - Copy */
+* - Copy*
+*Copy/
+*Copy *
 " - Copy"*
 
 .env

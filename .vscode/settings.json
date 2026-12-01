@@ -1,0 +1,8 @@
+{
+  "git.autoRepositoryDetection": "openEditors",
+  "git.ignoredRepositories": [
+    "**/*Copy*",
+    "**/* - Copy*",
+    "**/.git - Copy*"
+  ]
+}

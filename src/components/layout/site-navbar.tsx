@@ -83,7 +83,8 @@ function CtaButtons({
   onMenuClick,
   orderLabel,
   menuLabel,
-  className
+  className,
+  showChat = false
 }: {
   onOrderClick: () => void;
   orderHref: string;
@@ -91,9 +92,13 @@ function CtaButtons({
   orderLabel: string;
   menuLabel: string;
   className: string;
+  showChat?: boolean;
 }) {
   return (
     <div className={className} dir="ltr">
+      {showChat && <a className="site-mobile-chat" href="/chat" dir="rtl" aria-label="שאלו את SO - פתיחת הצ׳אט">
+        <span>שאלו את<br /><bdi>SO</bdi></span>
+      </a>}
       <a
         href={orderHref}
         className="site-cta-btn site-cta-btn--solid"
@@ -498,6 +503,7 @@ export function SiteNavbar({
 
       <CtaButtons
         className="site-cta site-cta--mobile"
+        showChat={pathname !== "/chat" && !isOpen}
         orderHref={deliveryUrl}
         onOrderClick={() => trackOrder("mobile_sticky_cta")}
         onMenuClick={() => trackEvent("menu_open", { source: "mobile_sticky_cta" })}

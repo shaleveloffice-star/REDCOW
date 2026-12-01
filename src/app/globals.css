@@ -12517,7 +12517,44 @@ body:not(:has(.admin-layout)) button:focus-visible {
 }
 
 /* Floating mobile action dock: retains the existing light surface and actions. */
+.site-mobile-chat { display: none; }
+
 @media (max-width: 767px) {
+  .site-cta--mobile .site-mobile-chat {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    place-items: center;
+    width: clamp(64px, calc((100% - 24px) / 4), 88px);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #fff;
+    color: #66666e;
+    text-decoration: none;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 14%);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-cta--mobile .site-mobile-chat::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid #c2c2c8;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .site-cta--mobile .site-mobile-chat bdi { font-size: 17px; }
+  .site-cta--mobile .site-mobile-chat:focus-visible {
+    outline: 2px solid #66666e;
+    outline-offset: 3px;
+  }
   .site-cta.site-cta--mobile {
     left: 12px;
     right: 12px;

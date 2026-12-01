@@ -11,6 +11,17 @@
   margin-inline-end: auto;
 }
 
+/* Keep the reopen action in the page, clear of the fixed ordering dock. */
+.public-chat-page .customer-chat-launch {
+  position: static;
+  margin-top: 32px;
+  max-width: 100%;
+}
+
+.public-chat-page {
+  padding-bottom: calc(var(--site-mobile-cta-height, 84px) + 48px);
+}
+
 .public-chat-eyebrow {
   margin: 0;
   font-size: 12px;

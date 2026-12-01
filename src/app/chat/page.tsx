@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PublicChatPage() {
   return (
-    <main className="public-chat-page" dir="rtl">
+    <main id="main-content" className="public-chat-page" dir="rtl">
       <div className="public-chat-page-intro">
         <p className="public-chat-eyebrow">שאלו את SO</p>
         <h1>עוד שאלה לפני הביס?</h1>

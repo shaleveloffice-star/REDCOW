@@ -46,11 +46,26 @@ export async function saveChatKnowledgeAction(form: FormData) {
   refresh();
 }
 
+const CHAT_ID_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
+
 export async function deleteChatKnowledgeAction(id: string) {
   await requireAdmin();
-  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) throw new Error("מזהה שאלה לא תקין.");
+  if (!CHAT_ID_PATTERN.test(id)) throw new Error("מזהה שאלה לא תקין.");
   await (await chatCollection()).doc(id).delete();
   refresh();
+}
+
+export async function deleteChatKnowledgeBulkAction(ids: string[]) {
+  await requireAdmin();
+  const unique = [...new Set(ids.map((id) => String(id || "").trim()).filter(Boolean))];
+  if (unique.length === 0) throw new Error("לא נבחרו שאלות למחיקה.");
+  if (unique.length > 200) throw new Error("ניתן למחוק עד 200 שאלות במכה אחת.");
+  if (unique.some((id) => !CHAT_ID_PATTERN.test(id))) throw new Error("מזהה שאלה לא תקין.");
+
+  const collection = await chatCollection();
+  await Promise.all(unique.map((id) => collection.doc(id).delete()));
+  refresh();
+  return { ok: true as const, deleted: unique.length };
 }
 
 export async function importChatFaqAction() {

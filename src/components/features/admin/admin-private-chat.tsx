@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { AdminMarkdownTextarea } from "@/components/features/admin/admin-markdown-textarea";
-import { askPrivateChatAction, deleteChatKnowledgeAction, importChatFaqAction, saveChatKnowledgeAction } from "@/server/actions/private-chat.actions";
+import {
+  askPrivateChatAction,
+  deleteChatKnowledgeAction,
+  deleteChatKnowledgeBulkAction,
+  importChatFaqAction,
+  saveChatKnowledgeAction
+} from "@/server/actions/private-chat.actions";
 import { renderInlineMarkdown } from "@/lib/seo-content/inline-markdown";
 import type { ChatKnowledge } from "@/types/private-chat";
 
@@ -94,39 +101,151 @@ function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
 }
 
 export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
-  const [filter, setFilter] = useState("review");
+  const router = useRouter();
+  const [filter, setFilter] = useState<"review" | "approved">("review");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const labels = { pending: "ממתינה לתשובה", draft: "טיוטה", approved: "מאושרת לבוט" };
-  const approvedCount = rows.filter(row => row.status === "approved").length;
-  const visible = rows.filter(row => (filter === "approved" ? row.status === "approved" : row.status !== "approved") && `${row.question} ${row.answer}`.includes(search));
-  return <div className="admin-chat-panel">
-    <p>אשרו רק מידע עדכני ומאומת על העסק. שיחות ופרטים אישיים אינם מתווספים למאגר התשובות באופן אוטומטי.</p>
-    <button type="button" className="button secondary" disabled={busy} onClick={async () => {
-      setBusy(true); setMessage("");
-      try { await importChatFaqAction(); setMessage("השאלות הקיימות באתר יובאו כטיוטות לבדיקה ואישור. שאלות שכבר קיימות לא נדרסו."); }
-      catch { setMessage("הייבוא לא הושלם. ייתכן שנשמרו חלק מהטיוטות; אפשר לנסות שוב בלי ליצור כפילויות."); }
-      finally { setBusy(false); }
-    }}>{busy ? "מייבא…" : "ייבוא שאלות האתר כטיוטות"}</button>
-    <p role="status">{message}</p>
-    <details><summary>הוספת שאלה ותשובה</summary><KnowledgeEditor /></details>
-    <div className="admin-chat-tabs" role="group" aria-label="תצוגת שאלות">
-      <button type="button" aria-pressed={filter === "review"} onClick={() => setFilter("review")}>
-        שאלות לטיפול ({rows.length - approvedCount})
+  const approvedCount = rows.filter((row) => row.status === "approved").length;
+  const visible = useMemo(
+    () =>
+      rows.filter(
+        (row) =>
+          (filter === "approved" ? row.status === "approved" : row.status !== "approved") &&
+          `${row.question} ${row.answer}`.includes(search)
+      ),
+    [filter, rows, search]
+  );
+  const visibleIds = useMemo(() => visible.map((row) => row.id), [visible]);
+  const selectedVisibleCount = selectedIds.filter((id) => visibleIds.includes(id)).length;
+  const allVisibleSelected = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
+
+  const setFilterTab = (next: "review" | "approved") => {
+    setFilter(next);
+    setSelectedIds([]);
+  };
+
+  const toggleSelected = (id: string, checked: boolean) => {
+    setSelectedIds((previous) =>
+      checked ? (previous.includes(id) ? previous : [...previous, id]) : previous.filter((item) => item !== id)
+    );
+  };
+
+  const toggleSelectAllVisible = (checked: boolean) => {
+    setSelectedIds((previous) => {
+      if (checked) {
+        return [...new Set([...previous, ...visibleIds])];
+      }
+      return previous.filter((id) => !visibleIds.includes(id));
+    });
+  };
+
+  const deleteSelected = async () => {
+    const ids = selectedIds.filter((id) => visibleIds.includes(id));
+    if (!ids.length) return;
+    if (!window.confirm(`למחוק ${ids.length} שאלות שנבחרו? פעולה זו לא ניתנת לביטול.`)) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await deleteChatKnowledgeBulkAction(ids);
+      setSelectedIds([]);
+      setMessage(`נמחקו ${result.deleted} שאלות.`);
+      router.refresh();
+    } catch {
+      setMessage("המחיקה המרובה נכשלה. נסו שוב.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-chat-panel">
+      <p>אשרו רק מידע עדכני ומאומת על העסק. שיחות ופרטים אישיים אינם מתווספים למאגר התשובות באופן אוטומטי.</p>
+      <button
+        type="button"
+        className="button secondary"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setMessage("");
+          try {
+            await importChatFaqAction();
+            setMessage("השאלות הקיימות באתר יובאו כטיוטות לבדיקה ואישור. שאלות שכבר קיימות לא נדרסו.");
+            router.refresh();
+          } catch {
+            setMessage("הייבוא לא הושלם. ייתכן שנשמרו חלק מהטיוטות; אפשר לנסות שוב בלי ליצור כפילויות.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "מייבא…" : "ייבוא שאלות האתר כטיוטות"}
       </button>
-      <button type="button" aria-pressed={filter === "approved"} onClick={() => setFilter("approved")}>
-        מאושרות לבוט ({approvedCount})
-      </button>
+      <p role="status">{message}</p>
+      <details>
+        <summary>הוספת שאלה ותשובה</summary>
+        <KnowledgeEditor />
+      </details>
+      <div className="admin-chat-tabs" role="group" aria-label="תצוגת שאלות">
+        <button type="button" aria-pressed={filter === "review"} onClick={() => setFilterTab("review")}>
+          שאלות לטיפול ({rows.length - approvedCount})
+        </button>
+        <button type="button" aria-pressed={filter === "approved"} onClick={() => setFilterTab("approved")}>
+          מאושרות לבוט ({approvedCount})
+        </button>
+      </div>
+      <div className="admin-chat-actions admin-chat-bulk-bar">
+        <label>
+          חיפוש <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        {visibleIds.length > 0 ? (
+          <>
+            <label className="admin-chat-select-all">
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                disabled={busy}
+                onChange={(event) => toggleSelectAllVisible(event.target.checked)}
+              />
+              <span>בחירת כל המוצגות ({visibleIds.length})</span>
+            </label>
+            <button
+              type="button"
+              className="button secondary admin-btn-danger"
+              disabled={busy || selectedVisibleCount === 0}
+              onClick={() => void deleteSelected()}
+            >
+              {busy ? "מוחק…" : `מחיקת נבחרות (${selectedVisibleCount})`}
+            </button>
+          </>
+        ) : null}
+      </div>
+      {!visible.length && <p>אין שאלות בתצוגה הזו.</p>}
+      {visible.map((row) => (
+        <details key={`${row.id}-${row.updatedAt}`} className={selectedIds.includes(row.id) ? "is-selected" : undefined}>
+          <summary>
+            <label className="admin-chat-select-row" onClick={(event) => event.stopPropagation()}>
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(row.id)}
+                disabled={busy}
+                aria-label={`בחירת שאלה: ${row.question}`}
+                onChange={(event) => toggleSelected(row.id, event.target.checked)}
+              />
+            </label>
+            <span className="admin-chat-summary-text">
+              {row.question}{" "}
+              <span className={`admin-chat-status admin-chat-status--${row.status}`}>{labels[row.status]}</span>
+            </span>
+          </summary>
+          <p className="muted">
+            מקור: {row.source} · עדכון: {new Date(row.updatedAt).toLocaleString("he-IL")}
+          </p>
+          <KnowledgeEditor row={row} />
+        </details>
+      ))}
     </div>
-    <div className="admin-chat-actions">
-      <label>חיפוש <input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
-    </div>
-    {!visible.length && <p>אין שאלות בתצוגה הזו.</p>}
-    {visible.map(row => <details key={`${row.id}-${row.updatedAt}`}>
-      <summary>{row.question} <span className={`admin-chat-status admin-chat-status--${row.status}`}>{labels[row.status]}</span></summary>
-      <p className="muted">מקור: {row.source} · עדכון: {new Date(row.updatedAt).toLocaleString("he-IL")}</p>
-      <KnowledgeEditor row={row} />
-    </details>)}
-  </div>;
+  );
 }

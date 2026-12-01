@@ -7020,6 +7020,33 @@ a.menu-showcase-button.site-cta-btn {
   white-space: pre-wrap;
 }
 
+.admin-chat-bulk-bar {
+  align-items: center;
+}
+
+.admin-chat-select-all,
+.admin-chat-select-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.admin-chat-select-row {
+  margin-inline-end: 10px;
+  vertical-align: middle;
+}
+
+.admin-chat-panel details.is-selected {
+  border-color: #1d4ed8;
+  background: color-mix(in srgb, #1d4ed8 6%, var(--admin-surface, #fff));
+}
+
+.admin-chat-summary-text {
+  vertical-align: middle;
+}
+
 .admin-chat-actions {
   display: flex;
   flex-wrap: wrap;

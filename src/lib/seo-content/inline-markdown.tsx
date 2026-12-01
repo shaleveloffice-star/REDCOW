@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 
 import { isSafePublicHref } from "@/lib/security/safe-url";
 
-const INLINE_LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+/** Matches images first (`![alt](url)`), then links (`[label](url)`). */
+const INLINE_MARKDOWN_TOKEN = /!\[([^\]]*)\]\(([^)\s]+)\)|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 function SafeInlineLink({ href, children }: { href: string; children: ReactNode }) {
   if (href.startsWith("/")) {
@@ -21,7 +22,14 @@ function SafeInlineLink({ href, children }: { href: string; children: ReactNode 
   );
 }
 
-/** Renders plain text with optional markdown links: [label](/path) or [label](https://…). */
+function SafeInlineImage({ src, alt }: { src: string; alt: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- CMS/admin paths; keep flexible for local + remote media
+    <img className="seo-inline-image" src={src} alt={alt || ""} loading="lazy" decoding="async" />
+  );
+}
+
+/** Renders plain text with optional markdown links/images: [label](/path), ![alt](/image.jpg). */
 export function renderInlineMarkdown(text: string): ReactNode {
   const source = text ?? "";
   if (!source) return null;
@@ -30,23 +38,36 @@ export function renderInlineMarkdown(text: string): ReactNode {
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
-  const pattern = new RegExp(INLINE_LINK_PATTERN.source, "g");
+  const pattern = new RegExp(INLINE_MARKDOWN_TOKEN.source, "g");
 
   while ((match = pattern.exec(source)) !== null) {
-    const [full, label, rawHref] = match;
+    const [full, imageAlt, imageHref, linkLabel, linkHref] = match;
     if (match.index > lastIndex) {
       nodes.push(source.slice(lastIndex, match.index));
     }
-    const href = rawHref?.trim() ?? "";
-    if (label && href && isSafePublicHref(href)) {
-      nodes.push(
-        <SafeInlineLink key={`${match.index}-${href}`} href={href}>
-          {label}
-        </SafeInlineLink>
-      );
+
+    if (typeof imageHref === "string") {
+      const href = imageHref.trim();
+      if (href && isSafePublicHref(href)) {
+        nodes.push(
+          <SafeInlineImage key={`${match.index}-img-${href}`} src={href} alt={(imageAlt ?? "").trim()} />
+        );
+      } else {
+        nodes.push(full);
+      }
     } else {
-      nodes.push(full);
+      const href = (linkHref ?? "").trim();
+      if (linkLabel && href && isSafePublicHref(href)) {
+        nodes.push(
+          <SafeInlineLink key={`${match.index}-${href}`} href={href}>
+            {linkLabel}
+          </SafeInlineLink>
+        );
+      } else {
+        nodes.push(full);
+      }
     }
+
     lastIndex = match.index + full.length;
   }
 

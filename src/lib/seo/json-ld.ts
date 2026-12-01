@@ -293,7 +293,12 @@ export function buildStaticPageBreadcrumbJsonLd(options: {
 }
 
 function faqAnswerPlainText(text: string): string {
-  return text.trim().replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1");
+  return text
+    .trim()
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, "")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export function buildFaqPageJsonLd(items: SeoFaqItem[]): JsonLdObject | null {

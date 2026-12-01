@@ -41,8 +41,8 @@ function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
       onChange={setAnswer}
       required
       rows={4}
-      placeholder="למשל: אפשר לראות את כל המנות ב[תפריט](/menu)."
-      hint="סמנו טקסט ולחצו «קישור» — למשל לתפריט (/menu), למיקומים (/locations) או לכל עמוד באתר."
+      placeholder={"![כמהין](/images/menu/truffle.jpg)\nהכמהין שלנו טרי ומגיע עם הסמאש."}
+      hint="«קישור» לדפים כמו /menu · «תמונה» לנתיב מהאתר/גלריה כמו /images/... — התמונה תוצג לפני הטקסט בצ׳אט."
     />
     <p className="muted">שמירת טיוטה מסירה את התשובה מהמאגר הפעיל. אישור חל על הנוסח שנשמר כעת. יש להזין מידע עסקי בלבד.</p>
     <div className="admin-chat-actions">

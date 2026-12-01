@@ -79,6 +79,25 @@ export function AdminMarkdownTextarea({
     replaceSelection(`[${selected}](${href})`);
   };
 
+  const insertImage = () => {
+    const textarea = textareaRef.current;
+    const selected = value.slice(textarea?.selectionStart ?? 0, textarea?.selectionEnd ?? 0).trim();
+    const alt =
+      window.prompt("תיאור קצר לתמונה (לנגישות)", selected || "תמונה מהתפריט")?.trim() || "תמונה";
+    const raw = window.prompt(
+      "כתובת התמונה מהאתר (למשל /images/menu/truffle.jpg או קישור מהגלריה)",
+      selected.startsWith("/") || selected.startsWith("http") ? selected : "/images/"
+    );
+    if (raw === null) return;
+    const href = raw.trim();
+    if (!href || !isSafePublicHref(href)) {
+      window.alert("כתובת תמונה לא תקינה. השתמשו בנתיב באתר כמו /images/... או בכתובת http/https.");
+      return;
+    }
+    // Put the image on its own line so chat shows photo first, then the answer text.
+    replaceSelection(`![${alt}](${href})\n`);
+  };
+
   return (
     <div className="admin-markdown-textarea">
       <label htmlFor={textareaId}>{label}</label>
@@ -113,6 +132,14 @@ export function AdminMarkdownTextarea({
           onClick={wrapSelectionAsLink}
         >
           קישור
+        </button>
+        <button
+          className="button secondary"
+          type="button"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={insertImage}
+        >
+          תמונה
         </button>
       </div>
       <textarea

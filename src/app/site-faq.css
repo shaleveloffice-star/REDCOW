@@ -140,6 +140,14 @@
   outline-offset: 3px;
 }
 
+.site-faq-answer .seo-inline-image {
+  display: block;
+  width: min(100%, 320px);
+  margin: 12px 0;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
 @media (max-width: 640px) {
   .site-faq-trigger {
     min-height: 64px;

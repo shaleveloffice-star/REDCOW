@@ -1,6 +1,7 @@
 import type { ChatKnowledge } from "@/types/private-chat";
 
-export const CHAT_UNCERTAIN = "אני לא בטוח בתשובה לפי המידע המאושר שברשותי. השאלה הועברה לבדיקה של הצוות.";
+export const CHAT_UNCERTAIN =
+  "עדיין אין לי תשובה מאושרת לשאלה הזו. העברתי אותה לצוות, ובפעם הבאה כבר אוכל לענות עליה.";
 
 export function cleanChatText(value: unknown, max: number): string {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max) {

@@ -1,12 +1,38 @@
 import "server-only";
 import { createHash } from "crypto";
 import OpenAI from "openai";
+import { FieldValue } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase/admin-runtime";
 import { approvedChatEntries, selectedChatEntry } from "@/lib/admin/private-chat-policy";
 import { CHAT_MATCHING_INSTRUCTIONS } from "@/lib/admin/private-chat-matching";
 import type { ChatKnowledge } from "@/types/private-chat";
 
 const COLLECTION = "privateChatKnowledge";
+
+function normalizeChatKnowledge(id: string, raw: FirebaseFirestore.DocumentData | undefined): ChatKnowledge {
+  const askCount = typeof raw?.askCount === "number" && raw.askCount > 0 ? Math.floor(raw.askCount) : 1;
+  return {
+    id,
+    question: String(raw?.question ?? ""),
+    answer: String(raw?.answer ?? ""),
+    status:
+      raw?.status === "approved" || raw?.status === "draft" || raw?.status === "pending"
+        ? raw.status
+        : "pending",
+    source: String(raw?.source ?? ""),
+    updatedAt: String(raw?.updatedAt ?? ""),
+    approvedAt: typeof raw?.approvedAt === "string" ? raw.approvedAt : null,
+    approvedBy: typeof raw?.approvedBy === "string" ? raw.approvedBy : null,
+    askCount,
+    lastAskedAt:
+      typeof raw?.lastAskedAt === "string"
+        ? raw.lastAskedAt
+        : typeof raw?.updatedAt === "string"
+          ? raw.updatedAt
+          : null
+  };
+}
+
 export async function chatCollection() {
   const db = await getAdminFirestore();
   if (!db) throw new Error("חיבור Firebase Admin חסר. יש להגדיר הרשאות שרת למסד הנתונים.");
@@ -16,7 +42,19 @@ export async function chatCollection() {
 export async function listChatKnowledge(): Promise<ChatKnowledge[]> {
   const snapshot = await (await chatCollection()).orderBy("updatedAt", "desc").limit(501).get();
   if (snapshot.size > 500) throw new Error("מאגר הבדיקה הגיע למגבלת 500 שאלות. יש לצמצם אותו לפני המשך הבדיקה.");
-  return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }) as ChatKnowledge);
+  return snapshot.docs.map((doc) => normalizeChatKnowledge(doc.id, doc.data()));
+}
+
+export async function bumpChatAskCount(id: string) {
+  if (!id) return;
+  const now = new Date().toISOString();
+  await (await chatCollection()).doc(id).set(
+    {
+      askCount: FieldValue.increment(1),
+      lastAskedAt: now
+    },
+    { merge: true }
+  );
 }
 
 export async function queueChatQuestion(question: string, answer = "", source = "בדיקת הצ׳אט") {
@@ -32,22 +70,28 @@ export async function queueChatQuestion(question: string, answer = "", source = 
       status: answer ? "draft" : "pending",
       updatedAt: now,
       approvedAt: null,
-      approvedBy: null
+      approvedBy: null,
+      askCount: 1,
+      lastAskedAt: now
     });
   } catch (error) {
     if ((error as { code?: number }).code !== 6) throw error;
-    // Same question again: bump pending/draft so it stays visible in the review queue.
     const existing = await ref.get();
     if (!existing.exists) return;
     const data = existing.data() as ChatKnowledge | undefined;
-    if (!data || data.status === "approved") return;
-    await ref.set(
-      {
-        updatedAt: now,
-        ...(answer && !String(data.answer || "").trim() ? { answer, status: "draft" as const } : {})
-      },
-      { merge: true }
-    );
+    const patch: Record<string, unknown> = {
+      askCount: FieldValue.increment(1),
+      lastAskedAt: now
+    };
+    // Keep pending/draft visible at the top of the review queue.
+    if (data && data.status !== "approved") {
+      patch.updatedAt = now;
+      if (answer && !String(data.answer || "").trim()) {
+        patch.answer = answer;
+        patch.status = "draft";
+      }
+    }
+    await ref.set(patch, { merge: true });
   }
 }
 
@@ -66,15 +110,38 @@ export async function matchApprovedAnswer(question: string, rows: ChatKnowledge[
     max_output_tokens: 200,
     input: [
       { role: "system", content: CHAT_MATCHING_INSTRUCTIONS },
-      { role: "user", content: JSON.stringify({ question, entries: approved.map(({ id, question, answer }) => ({ id, question, answer })) }) }
+      {
+        role: "user",
+        content: JSON.stringify({
+          question,
+          entries: approved.map(({ id, question: entryQuestion, answer }) => ({
+            id,
+            question: entryQuestion,
+            answer
+          }))
+        })
+      }
     ],
-    text: { format: { type: "json_schema", name: "approved_faq_selection", strict: true,
-      schema: { type: "object", properties: { supported: { type: "boolean" }, id: { type: "string" } }, required: ["supported", "id"], additionalProperties: false } } }
+    text: {
+      format: {
+        type: "json_schema",
+        name: "approved_faq_selection",
+        strict: true,
+        schema: {
+          type: "object",
+          properties: { supported: { type: "boolean" }, id: { type: "string" } },
+          required: ["supported", "id"],
+          additionalProperties: false
+        }
+      }
+    }
   });
   const selected = selectedChatEntry(response.output_text, approved);
   if (!selected) return null;
   // Re-read to respect edits/revocations that happened while the provider was running.
   const current = await (await chatCollection()).doc(selected.id).get();
-  const latest = current.exists ? ({ ...current.data(), id: current.id } as ChatKnowledge) : null;
-  return latest && latest.updatedAt === selected.updatedAt && approvedChatEntries([latest]).length ? latest : null;
+  const latest = current.exists ? normalizeChatKnowledge(current.id, current.data()) : null;
+  return latest && latest.updatedAt === selected.updatedAt && approvedChatEntries([latest]).length
+    ? latest
+    : null;
 }

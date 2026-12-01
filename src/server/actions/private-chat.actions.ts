@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin-guard";
 import { consumeRateLimitAsync } from "@/lib/security/rate-limit";
 import { CHAT_UNCERTAIN, cleanChatText, hasContactDetails } from "@/lib/admin/private-chat-policy";
-import { chatCollection, listChatKnowledge, matchApprovedAnswer, queueChatQuestion } from "@/services/private-chat.service";
+import {
+  bumpChatAskCount,
+  chatCollection,
+  listChatKnowledge,
+  matchApprovedAnswer,
+  queueChatQuestion
+} from "@/services/private-chat.service";
 import { getResolvedSeoPageContent } from "@/services/seo-content.service";
 
 function refresh() {
@@ -34,6 +40,12 @@ export async function askPrivateChatAction(input: string) {
   }
 
   if (selected) {
+    try {
+      await bumpChatAskCount(selected.id);
+      refresh();
+    } catch (error) {
+      console.error("[private-chat] ask-count bump failed", error);
+    }
     return { ok: true, message: selected.answer, source: selected.question };
   }
 

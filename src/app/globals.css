@@ -7095,6 +7095,17 @@ a.menu-showcase-button.site-cta-btn {
   outline-offset: 3px;
 }
 
+.admin-chat-ask-count {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .admin-chat-status {
   display: inline-block;
   margin-inline-start: 8px;

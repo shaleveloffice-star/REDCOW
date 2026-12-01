@@ -62,27 +62,38 @@ function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
 
 export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<"review" | "approved">("review");
+  const [filter, setFilter] = useState<"review" | "approved" | "all">("review");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const labels = { pending: "ממתינה לתשובה", draft: "טיוטה", approved: "מאושרת לבוט" };
   const approvedCount = rows.filter((row) => row.status === "approved").length;
-  const visible = useMemo(
-    () =>
-      rows.filter(
-        (row) =>
-          (filter === "approved" ? row.status === "approved" : row.status !== "approved") &&
-          `${row.question} ${row.answer}`.includes(search)
-      ),
-    [filter, rows, search]
-  );
+  const reviewCount = rows.length - approvedCount;
+  const visible = useMemo(() => {
+    const filtered = rows.filter((row) => {
+      const inTab =
+        filter === "all"
+          ? true
+          : filter === "approved"
+            ? row.status === "approved"
+            : row.status !== "approved";
+      return inTab && `${row.question} ${row.answer}`.includes(search);
+    });
+    if (filter === "all") {
+      return [...filtered].sort((a, b) => {
+        const askDiff = (b.askCount || 1) - (a.askCount || 1);
+        if (askDiff !== 0) return askDiff;
+        return String(b.lastAskedAt || b.updatedAt).localeCompare(String(a.lastAskedAt || a.updatedAt));
+      });
+    }
+    return filtered;
+  }, [filter, rows, search]);
   const visibleIds = useMemo(() => visible.map((row) => row.id), [visible]);
   const selectedVisibleCount = selectedIds.filter((id) => visibleIds.includes(id)).length;
   const allVisibleSelected = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
 
-  const setFilterTab = (next: "review" | "approved") => {
+  const setFilterTab = (next: "review" | "approved" | "all") => {
     setFilter(next);
     setSelectedIds([]);
   };
@@ -150,12 +161,20 @@ export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
       </details>
       <div className="admin-chat-tabs" role="group" aria-label="תצוגת שאלות">
         <button type="button" aria-pressed={filter === "review"} onClick={() => setFilterTab("review")}>
-          שאלות לטיפול ({rows.length - approvedCount})
+          שאלות לטיפול ({reviewCount})
         </button>
         <button type="button" aria-pressed={filter === "approved"} onClick={() => setFilterTab("approved")}>
           מאושרות לבוט ({approvedCount})
         </button>
+        <button type="button" aria-pressed={filter === "all"} onClick={() => setFilterTab("all")}>
+          כל השאלות ({rows.length})
+        </button>
       </div>
+      {filter === "all" ? (
+        <p className="muted">
+          כאן רואים את כל השאלות שנשאלו, ממוינות לפי כמה פעמים נשאלו — כדי להבין מה הכי מעניין את הלקוחות.
+        </p>
+      ) : null}
       <div className="admin-chat-actions admin-chat-bulk-bar">
         <label>
           חיפוש <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -198,10 +217,18 @@ export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
             <span className="admin-chat-summary-text">
               {row.question}{" "}
               <span className={`admin-chat-status admin-chat-status--${row.status}`}>{labels[row.status]}</span>
+              <span className="admin-chat-ask-count" title="כמה פעמים נשאלה">
+                נשאלה {row.askCount || 1}×
+              </span>
             </span>
           </summary>
           <p className="muted">
-            מקור: {row.source} · עדכון: {new Date(row.updatedAt).toLocaleString("he-IL")}
+            מקור: {row.source}
+            {" · "}
+            עדכון: {new Date(row.updatedAt).toLocaleString("he-IL")}
+            {row.lastAskedAt
+              ? ` · נשאלה לאחרונה: ${new Date(row.lastAskedAt).toLocaleString("he-IL")}`
+              : null}
           </p>
           <KnowledgeEditor row={row} />
         </details>

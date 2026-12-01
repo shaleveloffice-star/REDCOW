@@ -7,4 +7,8 @@ export type ChatKnowledge = {
   updatedAt: string;
   approvedAt: string | null;
   approvedBy: string | null;
+  /** How many times this normalized question was asked in chat. */
+  askCount: number;
+  /** Last time this question was asked (ISO). */
+  lastAskedAt: string | null;
 };

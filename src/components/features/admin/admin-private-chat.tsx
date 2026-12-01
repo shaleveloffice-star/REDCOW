@@ -79,12 +79,13 @@ function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
 }
 
 export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("review");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const labels = { pending: "ממתינה לתשובה", draft: "טיוטה", approved: "מאושרת לבוט" };
-  const visible = rows.filter(row => (filter === "all" || row.status === filter) && `${row.question} ${row.answer}`.includes(search));
+  const approvedCount = rows.filter(row => row.status === "approved").length;
+  const visible = rows.filter(row => (filter === "approved" ? row.status === "approved" : row.status !== "approved") && `${row.question} ${row.answer}`.includes(search));
   return <div className="admin-chat-panel">
     <p>אשרו רק מידע עדכני ומאומת על העסק. שיחות ופרטים אישיים אינם מתווספים למאגר התשובות באופן אוטומטי.</p>
     <button type="button" className="button secondary" disabled={busy} onClick={async () => {
@@ -95,16 +96,20 @@ export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
     }}>{busy ? "מייבא…" : "ייבוא שאלות האתר כטיוטות"}</button>
     <p role="status">{message}</p>
     <details><summary>הוספת שאלה ותשובה</summary><KnowledgeEditor /></details>
+    <div className="admin-chat-tabs" role="group" aria-label="תצוגת שאלות">
+      <button type="button" aria-pressed={filter === "review"} onClick={() => setFilter("review")}>
+        שאלות לטיפול ({rows.length - approvedCount})
+      </button>
+      <button type="button" aria-pressed={filter === "approved"} onClick={() => setFilter("approved")}>
+        מאושרות לבוט ({approvedCount})
+      </button>
+    </div>
     <div className="admin-chat-actions">
-      <label>סטטוס <select value={filter} onChange={event => setFilter(event.target.value)}>
-        <option value="all">כל השאלות ({rows.length})</option>
-        {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label} ({rows.filter(row => row.status === value).length})</option>)}
-      </select></label>
       <label>חיפוש <input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
     </div>
     {!visible.length && <p>אין שאלות בתצוגה הזו.</p>}
     {visible.map(row => <details key={`${row.id}-${row.updatedAt}`}>
-      <summary>{row.question} <span className="muted">- {labels[row.status]}</span></summary>
+      <summary>{row.question} <span className={`admin-chat-status admin-chat-status--${row.status}`}>{labels[row.status]}</span></summary>
       <p className="muted">מקור: {row.source} · עדכון: {new Date(row.updatedAt).toLocaleString("he-IL")}</p>
       <KnowledgeEditor row={row} />
     </details>)}

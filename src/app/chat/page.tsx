@@ -5,7 +5,7 @@ import "../admin/chat-preview/preview.css";
 import "./chat-page.css";
 
 export const metadata: Metadata = {
-  title: `שאלות ותשובות | ${SITE_NAME}`,
+  title: `שאלו את SO | ${SITE_NAME}`,
   description: "שאלו את העוזר הדיגיטלי של SO WHAT על התפריט, הכשרות, השעות וההגעה.",
   alternates: { canonical: `${SITE_URL}/chat` }
 };
@@ -14,7 +14,7 @@ export default function PublicChatPage() {
   return (
     <main className="public-chat-page" dir="rtl">
       <div className="public-chat-page-intro">
-        <p className="public-chat-eyebrow">SO WHAT · שאלות ותשובות</p>
+        <p className="public-chat-eyebrow">שאלו את SO</p>
         <h1>עוד שאלה לפני הביס?</h1>
         <p>שאלו על התפריט, הכשרות, השעות או איך מגיעים — והעוזר הדיגיטלי שלנו יעזור.</p>
       </div>

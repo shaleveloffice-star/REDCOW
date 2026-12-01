@@ -84,7 +84,7 @@ export function SiteChatWidget({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
       >
-        <MessageCircle size={22} aria-hidden="true" /> שאלות ותשובות
+        <MessageCircle size={22} aria-hidden="true" /> שאלו את SO
       </button>
       <dialog
         ref={dialog}
@@ -103,9 +103,9 @@ export function SiteChatWidget({
               WHAT?
             </div>
             <div>
-              <h2 id="customer-chat-title">SO WHAT</h2>
+              <h2 id="customer-chat-title">שאלו את <bdi>SO</bdi></h2>
               <p>
-                <span aria-hidden="true" /> העוזר הדיגיטלי שלנו
+                <span aria-hidden="true" /> העוזר הדיגיטלי של SO WHAT
               </p>
             </div>
             <button

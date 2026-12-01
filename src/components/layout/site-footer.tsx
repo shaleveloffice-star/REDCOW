@@ -58,10 +58,10 @@ export async function SiteFooter() {
       : { title: "We're hiring", subtitle: "Join SO WHAT · No experience needed" };
   const chatCopy =
     locale === "he"
-      ? { title: "שאלות ותשובות", subtitle: "שאלו את העוזר הדיגיטלי של SO WHAT" }
+      ? { title: "שאלו את SO", subtitle: "העוזר הדיגיטלי של SO WHAT" }
       : locale === "fr"
-        ? { title: "Questions & réponses", subtitle: "Demandez à l'assistant digital SO WHAT" }
-        : { title: "Q&A chat", subtitle: "Ask SO WHAT's digital assistant" };
+        ? { title: "Demandez à SO", subtitle: "L'assistant digital de SO WHAT" }
+        : { title: "Ask SO", subtitle: "SO WHAT's digital assistant" };
 
   const [aboutEnabled, recommendations, siteNav] = await Promise.all([
     getAboutPageEnabled(),

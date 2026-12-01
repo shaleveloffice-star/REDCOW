@@ -64,13 +64,10 @@ const navGroups: NavGroup[] = [
     id: "content-media",
     label: "תוכן ומדיה",
     items: [
-      { href: "/admin/branches", label: "סניפים", icon: MapPin },
       { href: "/admin/press", label: "כתבות", icon: Newspaper },
       { href: "/admin/stories", label: "סיפורים", icon: BookOpen },
       { href: "/admin/recommendations", label: "ממליצים ויוצרי תוכן", icon: Star },
-      { href: "/admin/gallery", label: "גלריה", icon: Images },
-      { href: "/admin/announcement-popup", label: "פופ־אפ הודעה", icon: Megaphone },
-      { href: "/admin/order-links", label: "קישורי הזמנה", icon: Link2 }
+      { href: "/admin/gallery", label: "גלריה", icon: Images }
     ]
   },
   {
@@ -84,9 +81,8 @@ const navGroups: NavGroup[] = [
   },
   {
     id: "seo",
-    label: "עמודי האתר ותוכן",
+    label: "עמודי האתר",
     items: [
-      { href: "/admin/pages/navigation", label: "סדר ניווט", icon: ListOrdered },
       { href: "/admin/pages/home", label: "דף הבית", icon: Home },
       { href: "/admin/pages/about", label: "אודות", icon: Info },
       { href: "/admin/pages/kosher", label: "כשרות", icon: BadgeCheck },
@@ -96,9 +92,19 @@ const navGroups: NavGroup[] = [
     ]
   },
   {
+    id: "operations",
+    label: "סניפים והזמנות",
+    items: [
+      { href: "/admin/branches", label: "סניפים ושעות פעילות", icon: MapPin },
+      { href: "/admin/order-links", label: "קישורי הזמנה", icon: Link2 },
+      { href: "/admin/announcement-popup", label: "פופ־אפ הודעה", icon: Megaphone }
+    ]
+  },
+  {
     id: "system",
     label: "הגדרות ושיתוף",
     items: [
+      { href: "/admin/pages/navigation", label: "סדר ניווט באתר", icon: ListOrdered },
       { href: "/admin/sharing", label: "תמונת שיתוף קישורים", icon: Images },
       { href: "/admin/settings", label: "הגדרות כלליות", icon: Settings }
     ]

@@ -9558,6 +9558,7 @@ a.menu-showcase-button.site-cta-btn {
     width: 100%;
     height: auto;
     max-height: none;
+    overflow: visible;
     border-inline-end: 0;
     border-bottom: 1px solid var(--admin-sidebar-border);
   }
@@ -9570,6 +9571,10 @@ a.menu-showcase-button.site-cta-btn {
   .admin-nav {
     grid-template-columns: 1fr;
     gap: 8px;
+    /* Mobile uses document scrolling, not the desktop sidebar scroll area. */
+    flex: none;
+    overflow: visible;
+    overscroll-behavior: auto;
   }
 
   .admin-dashboard-hero-grid {

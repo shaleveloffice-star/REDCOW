@@ -22,7 +22,7 @@ function actionHarness({ authorized = true, selected = null, queueFails = false 
   const writes = [], queued = [];
   let providerCalls = 0;
   const load = createLoader({
-    'next/cache': { revalidatePath() {} },
+    'next/cache': { revalidatePath() {}, revalidateTag() {} },
     '@/lib/auth/admin-guard': { async requireAdmin() { if (!authorized) throw Error('unauthorized'); return { email: 'admin' }; } },
     '@/lib/security/rate-limit': { async consumeRateLimitAsync() { return true; } },
     '@/services/seo-content.service': { async getResolvedSeoPageContent() { return { faq: { items: [] } }; } },

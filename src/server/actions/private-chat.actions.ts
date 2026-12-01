@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin-guard";
 import { consumeRateLimitAsync, getRequestClientIp } from "@/lib/security/rate-limit";
 import { CHAT_UNCERTAIN, cleanChatText, hasContactDetails } from "@/lib/admin/private-chat-policy";
@@ -14,6 +14,7 @@ import {
 import { getResolvedSeoPageContent } from "@/services/seo-content.service";
 
 function refresh() {
+  revalidateTag("chat-popular-questions", "max");
   revalidatePath("/admin/chat-questions");
   revalidatePath("/admin/chat-preview");
   revalidatePath("/chat");

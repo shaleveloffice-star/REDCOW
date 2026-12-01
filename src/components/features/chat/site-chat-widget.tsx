@@ -3,6 +3,7 @@
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { renderInlineMarkdown } from "@/lib/seo-content/inline-markdown";
+import { getPopularChatQuestionsAction } from "@/server/actions/chat-popular.actions";
 
 type Message = { role: "user" | "assistant"; text: string };
 
@@ -13,8 +14,6 @@ type SiteChatWidgetProps = {
   hideLauncher?: boolean;
   onDismiss?: () => void;
 };
-
-const suggestions = ["איפה אתם נמצאים?", "מה שעות הפתיחה?", "יש משלוחים?"];
 
 export function SiteChatWidget({
   ask,
@@ -31,6 +30,16 @@ export function SiteChatWidget({
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    getPopularChatQuestionsAction().then(rows => {
+      if (active) setSuggestions(rows);
+    }).catch(() => { /* The chat remains usable when suggestions are unavailable. */ });
+    return () => { active = false; };
+  }, [open]);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -144,15 +153,16 @@ export function SiteChatWidget({
               </p>
             </div>
             <p className="customer-chat-notice">{notice}</p>
-            {messages.length === 0 ? (
-              <div className="customer-chat-suggestions">
+            {suggestions.length > 0 ? (
+              <section className="customer-chat-suggestions" aria-label="שאלות נפוצות">
+                <h3 className="customer-chat-faq-title">שאלות נפוצות</h3>
                 {suggestions.map((text) => (
                   <button key={text} type="button" disabled={busy} onClick={() => void send(text)}>
                     {text}
                     <span aria-hidden="true">↖</span>
                   </button>
                 ))}
-              </div>
+              </section>
             ) : null}
             {messages.map((message, index) => (
               <div className={`customer-chat-bubble customer-chat-bubble--${message.role}`} key={index}>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin-guard";
-import { consumeRateLimitAsync } from "@/lib/security/rate-limit";
+import { consumeRateLimitAsync, getRequestClientIp } from "@/lib/security/rate-limit";
 import { CHAT_UNCERTAIN, cleanChatText, hasContactDetails } from "@/lib/admin/private-chat-policy";
 import {
   bumpChatAskCount,
@@ -16,18 +16,33 @@ import { getResolvedSeoPageContent } from "@/services/seo-content.service";
 function refresh() {
   revalidatePath("/admin/chat-questions");
   revalidatePath("/admin/chat-preview");
+  revalidatePath("/chat");
 }
 
-export async function askPrivateChatAction(input: string) {
-  const session = await requireAdmin();
-  const question = cleanChatText(input, 600);
+type ChatAskResult =
+  | { ok: true; message: string; source?: string }
+  | { ok: false; message: string };
+
+async function runChatAsk(
+  input: string,
+  rateKey: string,
+  sourceLabel: string
+): Promise<ChatAskResult> {
+  let question: string;
+  try {
+    question = cleanChatText(input, 600);
+  } catch {
+    return { ok: false, message: "יש להזין שאלה קצרה וברורה." };
+  }
+
   if (hasContactDetails(question)) {
     return {
       ok: false,
-      message: "בדיקה זו מיועדת לשאלות על העסק בלבד. הסירו מספרי טלפון, דוא״ל ופרטים אישיים."
+      message: "אפשר לשאול על העסק בלבד. בלי מספרי טלפון, דוא״ל או פרטים אישיים."
     };
   }
-  if (!(await consumeRateLimitAsync(`private-chat:${session.email}`, 15, 60_000))) {
+
+  if (!(await consumeRateLimitAsync(rateKey, 15, 60_000))) {
     return { ok: false, message: "נשלחו יותר מדי שאלות. נסו שוב בעוד דקה." };
   }
 
@@ -50,17 +65,28 @@ export async function askPrivateChatAction(input: string) {
   }
 
   try {
-    await queueChatQuestion(question);
+    await queueChatQuestion(question, "", sourceLabel);
     refresh();
     return { ok: true, message: CHAT_UNCERTAIN };
   } catch (error) {
     console.error("[private-chat] queue failed", error);
     return {
       ok: false,
-      message:
-        "לא ניתן לשמור את השאלה לטיפול כרגע. בדקו את חיבור Firebase Admin והרשאות הכתיבה. השאלה לא נשמרה."
+      message: "לא ניתן לשמור את השאלה כרגע. נסו שוב בעוד רגע."
     };
   }
+}
+
+/** Public site chat — rate-limited by IP, no admin session required. */
+export async function askPublicChatAction(input: string): Promise<ChatAskResult> {
+  const ip = await getRequestClientIp();
+  return runChatAsk(input, `public-chat:${ip || "unknown"}`, "צ׳אט האתר");
+}
+
+/** Admin preview / internal test chat. */
+export async function askPrivateChatAction(input: string): Promise<ChatAskResult> {
+  const session = await requireAdmin();
+  return runChatAsk(input, `private-chat:${session.email}`, "בדיקת הצ׳אט");
 }
 
 export async function saveChatKnowledgeAction(form: FormData) {
@@ -72,9 +98,18 @@ export async function saveChatKnowledgeAction(form: FormData) {
   if (id && !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) throw new Error("מזהה שאלה לא תקין.");
   const collection = await chatCollection();
   const ref = id ? collection.doc(id) : collection.doc();
-  await ref.set({ question, answer, status: approved ? "approved" : "draft",
-    source: "עריכת אדמין", updatedAt: new Date().toISOString(),
-    approvedAt: approved ? new Date().toISOString() : null, approvedBy: approved ? session.email : null }, { merge: true });
+  await ref.set(
+    {
+      question,
+      answer,
+      status: approved ? "approved" : "draft",
+      source: "עריכת אדמין",
+      updatedAt: new Date().toISOString(),
+      approvedAt: approved ? new Date().toISOString() : null,
+      approvedBy: approved ? session.email : null
+    },
+    { merge: true }
+  );
   refresh();
 }
 
@@ -107,7 +142,11 @@ export async function importChatFaqAction() {
     const content = await getResolvedSeoPageContent("he", page);
     for (const item of content.faq.items) {
       if (item.question.trim() && item.answer.trim()) {
-        await queueChatQuestion(cleanChatText(item.question, 600), cleanChatText(item.answer, 3000), `שאלות האתר: ${page}`);
+        await queueChatQuestion(
+          cleanChatText(item.question, 600),
+          cleanChatText(item.answer, 3000),
+          `שאלות האתר: ${page}`
+        );
       }
     }
   }

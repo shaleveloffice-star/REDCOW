@@ -1,7 +1,7 @@
 export type SiteMetric = "views" | "seconds" | "orders" | "phones" | "directions";
 
 export function publicStatisticsPath(path: string) {
-  return /^\/(?:|menu(?:\/[a-z0-9-]{1,100})?|stories(?:\/[a-z0-9-]{1,100})?|about|locations|contact|kosher|careers|recommendations|privacy-policy|terms|accessibility)$/.test(path);
+  return /^\/(?:|menu(?:\/[a-z0-9-]{1,100})?|stories(?:\/[a-z0-9-]{1,100})?|about|locations|contact|kosher|careers|chat|recommendations|privacy-policy|terms|accessibility)$/.test(path);
 }
 
 export function sendSiteMetric(path: string, metric: SiteMetric, value = 1) {

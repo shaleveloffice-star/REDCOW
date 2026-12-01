@@ -56,6 +56,12 @@ export async function SiteFooter() {
     : locale === "fr"
       ? { title: "Nous recrutons", subtitle: "Rejoignez SO WHAT · Débutants bienvenus" }
       : { title: "We're hiring", subtitle: "Join SO WHAT · No experience needed" };
+  const chatCopy =
+    locale === "he"
+      ? { title: "שאלות ותשובות", subtitle: "שאלו את העוזר הדיגיטלי של SO WHAT" }
+      : locale === "fr"
+        ? { title: "Questions & réponses", subtitle: "Demandez à l'assistant digital SO WHAT" }
+        : { title: "Q&A chat", subtitle: "Ask SO WHAT's digital assistant" };
 
   const [aboutEnabled, recommendations, siteNav] = await Promise.all([
     getAboutPageEnabled(),
@@ -125,6 +131,10 @@ export async function SiteFooter() {
             <Link href="/careers" className={careersStyles.footerLink}>
               <strong>{careersCopy.title}</strong>
               <span>{careersCopy.subtitle}</span>
+            </Link>
+            <Link href="/chat" className={careersStyles.footerLink}>
+              <strong>{chatCopy.title}</strong>
+              <span>{chatCopy.subtitle}</span>
             </Link>
           </section>
 

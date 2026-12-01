@@ -7,6 +7,9 @@
 .customer-chat-launch { position: fixed; bottom: 28px; right: 28px; display: flex; gap: 12px; align-items: center; background: #fff; color: #151515; border: 0; border-radius: 999px; padding: 18px 24px; font: inherit; cursor: pointer; box-shadow: 0 12px 45px #0004; }
 .customer-chat-window { position: fixed; inset: auto 24px 24px auto; margin: 0; width: 420px; height: min(740px, calc(100dvh - 48px)); max-width: calc(100vw - 48px); max-height: none; padding: 0; border: 1px solid #ffffff25; border-radius: 28px; background: #f8f8fa; color: #19191b; box-shadow: 0 24px 100px #0005; overflow: hidden; font-family: var(--font-body), sans-serif; }
 .customer-chat-window[open] { animation: customer-chat-enter .3s ease-out; }
+.customer-chat-window:not([open]) { display: none; }
+.customer-chat-window { font-size: 16px; line-height: 1.5; text-align: start; letter-spacing: normal; }
+.customer-chat-window *, .customer-chat-window *::before, .customer-chat-window *::after { box-sizing: border-box; }
 .customer-chat-window::backdrop { background: #0003; backdrop-filter: blur(4px); }
 .customer-chat-frame { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .customer-chat-header { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 22px; background: #fff; border-bottom: 1px solid #e9e9ed; }
@@ -16,6 +19,9 @@
 .customer-chat-header p span { width: 6px; height: 6px; border-radius: 50%; background: #258251; }
 .customer-chat-close { margin-inline-start: auto; display: grid; place-items: center; border: 0; border-radius: 50%; width: 40px; height: 40px; background: #f1f1f4; color: #333; cursor: pointer; }
 .customer-chat-feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.customer-chat-feed > * { flex-shrink: 0; }
+.customer-chat-header > div:not(.customer-chat-avatar) { min-width: 0; }
+.customer-chat-close { flex-shrink: 0; }
 .customer-chat-welcome { text-align: center; padding: 18px 0 4px; }
 .customer-chat-welcome-mark { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 22px; background: #edeef2; }
 .customer-chat-welcome h3 { margin: 18px 0 8px; font-size: 25px; font-weight: 800; }

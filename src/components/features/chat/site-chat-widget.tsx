@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp, MessageCircle, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { renderInlineMarkdown } from "@/lib/seo-content/inline-markdown";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -32,7 +32,7 @@ export function SiteChatWidget({
   const inFlight = useRef(false);
   const [messages, setMessages] = useState<Message[]>([]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (open && !element?.open) element?.showModal();
     if (!open && element?.open) element.close();
@@ -97,7 +97,7 @@ export function SiteChatWidget({
         aria-labelledby="customer-chat-title"
         onClose={() => {
           setOpen(false);
-          launch.current?.focus();
+          launch.current?.focus({ preventScroll: true });
           onDismiss?.();
         }}
       >
@@ -117,7 +117,7 @@ export function SiteChatWidget({
             <button
               type="button"
               className="customer-chat-close"
-              onClick={() => setOpen(false)}
+              onClick={() => dialog.current?.close()}
               aria-label="סגירת הצ׳אט"
               autoFocus
             >

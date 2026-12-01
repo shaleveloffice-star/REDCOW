@@ -97,7 +97,7 @@ function CtaButtons({
   return (
     <div className={className} dir="ltr">
       {showChat && <a className="site-mobile-chat" href="/chat" dir="rtl" aria-label="שאלו את SO - פתיחת הצ׳אט">
-        <span>שאלו את<br /><bdi>SO</bdi></span>
+        <span>שאלו את <bdi>SO</bdi></span>
       </a>}
       <a
         href={orderHref}

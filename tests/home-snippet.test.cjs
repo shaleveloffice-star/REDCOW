@@ -5,12 +5,15 @@ const { createLoader } = require('./helpers.cjs');
 test('homepage metadata prefers admin description over FAQ and default SEO copy', async () => {
   const load = createLoader({
     '@/lib/cache/cached-data': {
-      getCachedResolvedSeoPageContent: async () => ({ metaTitle: 'Admin title', metaDescription: 'Admin description', faq: { items: [{ answer: 'FAQ answer' }] } })
+      getCachedResolvedSeoPageContent: async () => ({ metaTitle: 'Admin title', metaDescription: 'Admin description', faq: { items: [{ answer: 'FAQ answer' }] } }),
+      getCachedSiteImagesMap: async () => ({ "site-share": "/images/custom-share.jpg" })
     }
   });
   const metadata = await load('@/lib/page-metadata').getHomePageMetadata('he');
   assert.equal(metadata.description, 'Admin description');
   assert.equal(metadata.openGraph.description, 'Admin description');
+  assert.equal(metadata.openGraph.images[0].url, '/images/custom-share.jpg');
+  assert.equal(metadata.twitter.images[0], '/images/custom-share.jpg');
 });
 
 function jsxCoverage(file) {

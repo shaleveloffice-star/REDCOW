@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import { getDefaultPageMeta } from "@/data/seo-content-defaults";
 import type { Locale } from "@/i18n/config";
-import { getCachedResolvedSeoPageContent } from "@/lib/cache/cached-data";
+import { getCachedResolvedSeoPageContent, getCachedSiteImagesMap } from "@/lib/cache/cached-data";
 import { getAccessibilityContent } from "@/i18n/legal";
 import { buildPageMetadata } from "@/lib/seo";
 import type { SeoPageId } from "@/types/seo-content";
@@ -21,11 +21,13 @@ const PAGE_PATHS: Record<SeoPageId, string> = {
 async function getSeoPageMetadata(locale: Locale, pageId: SeoPageId): Promise<Metadata> {
   const content = await getCachedResolvedSeoPageContent(locale, pageId);
   const fallback = getDefaultPageMeta(locale, pageId);
+  const images = await getCachedSiteImagesMap();
 
   return buildPageMetadata({
     title: content.metaTitle.trim() || fallback.title,
     description: content.metaDescription.trim() || fallback.description,
     path: PAGE_PATHS[pageId],
+    image: images["site-share"],
     locale
   });
 }

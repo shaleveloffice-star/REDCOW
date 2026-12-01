@@ -54,10 +54,16 @@ const navGroups: NavGroup[] = [
   },
   {
     id: "content",
-    label: "תוכן ותפריט",
+    label: "תפריט המסעדה",
     items: [
       { href: "/admin/menu", label: "ניהול תפריט", icon: UtensilsCrossed },
       { href: "/admin/menu-categories", label: "קטגוריות", icon: FolderTree },
+    ]
+  },
+  {
+    id: "content-media",
+    label: "תוכן ומדיה",
+    items: [
       { href: "/admin/branches", label: "סניפים", icon: MapPin },
       { href: "/admin/press", label: "כתבות", icon: Newspaper },
       { href: "/admin/stories", label: "סיפורים", icon: BookOpen },
@@ -78,7 +84,7 @@ const navGroups: NavGroup[] = [
   },
   {
     id: "seo",
-    label: "SEO ועמודים",
+    label: "עמודי האתר ותוכן",
     items: [
       { href: "/admin/pages/navigation", label: "סדר ניווט", icon: ListOrdered },
       { href: "/admin/pages/home", label: "דף הבית", icon: Home },
@@ -91,8 +97,11 @@ const navGroups: NavGroup[] = [
   },
   {
     id: "system",
-    label: "מערכת",
-    items: [{ href: "/admin/settings", label: "הגדרות", icon: Settings }]
+    label: "הגדרות ושיתוף",
+    items: [
+      { href: "/admin/sharing", label: "תמונת שיתוף קישורים", icon: Images },
+      { href: "/admin/settings", label: "הגדרות כלליות", icon: Settings }
+    ]
   }
 ];
 

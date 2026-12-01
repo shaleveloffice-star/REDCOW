@@ -79,6 +79,7 @@ function item(
 }
 
 export const STATIC_SITE_IMAGE_GROUPS: SiteImageGroup[] = [
+  { title: "שיתוף קישורים", items: [item("site-share", "תמונת שיתוף", "תצוגת קישור", HOME_HERO_IMAGE)] },
   {
     title: "מיתוג",
     items: [item("brand-logo", "לוגו SO WHAT", "כותרת האתר / לוגו", SITE_LOGO_SRC)]

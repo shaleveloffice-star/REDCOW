@@ -8,7 +8,16 @@ export default async function AdminSettingsPage() {
 
   return (
     <div className="grid">
-      <Link href="/admin/pages/home">עריכת כותרות ותיאורי SEO</Link>
+      <AdminCard title="ניהול הגדרות האתר" description="בחרו את הנושא שברצונכם לעדכן.">
+        <nav className="grid" aria-label="נושאי הגדרות">
+          <Link href="/admin/sharing">תמונת שיתוף ב־WhatsApp וברשתות חברתיות</Link>
+          <Link href="/admin/pages/home">דף הבית — תוכן, תמונות וכותרות לגוגל</Link>
+          <Link href="/admin/branches">סניפים — שעות פתיחה ופרטי קשר</Link>
+          <Link href="/admin/order-links">קישורי הזמנה ומשלוחים</Link>
+          <Link href="/admin/pages/navigation">סדר העמודים בתפריט האתר</Link>
+          <Link href="/admin/announcement-popup">הודעה קופצת באתר</Link>
+        </nav>
+      </AdminCard>
       <AdminCard title="הגדרות אתר" description="הגדרות כלליות. פרטי סניפים מנוהלים במסך הסניפים, ותוכן SEO במסך SEO.">
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
           <div>
@@ -31,7 +40,7 @@ export default async function AdminSettingsPage() {
       </AdminCard>
 
       <AdminCard
-        title="Hero Media"
+        title="מדיה ראשית בדף הבית — הגדרה ידנית"
         description="המדיה הראשית בדף הבית. השמירה מעדכנת גם את התמונה בניהול דף הבית."
       >
         <form action={saveHeroMediaAction} className="admin-form">

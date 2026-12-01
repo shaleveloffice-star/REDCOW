@@ -46,3 +46,12 @@ export async function saveHeroMediaAction(formData: FormData) {
   updateTag(CACHE_TAGS.siteImages);
   revalidatePath("/admin/pages/home");
 }
+
+export async function saveShareImageAction(formData: FormData) {
+  await requireAdmin();
+  const imageUrl = assertSafeHttpUrl(String(formData.get("imageUrl") ?? ""), "תמונת שיתוף");
+  if (!imageUrl || imageUrl.startsWith("data:") || isVideoMediaUrl(imageUrl)) throw new Error("בחרו תמונה תקינה לשיתוף");
+  await upsertSiteImageOverride({ id: "site-share", imageUrl, label: "תמונת שיתוף" });
+  updateTag(CACHE_TAGS.siteImages);
+  revalidatePath("/", "layout");
+}

@@ -81,6 +81,11 @@ service cloud.firestore {
     }
 
     // Deny everything else by default.
+    // Private chatbot drafts and approvals: authenticated server actions / Admin SDK only.
+    match /privateChatKnowledge/{documentId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

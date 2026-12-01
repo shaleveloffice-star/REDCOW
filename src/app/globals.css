@@ -6983,6 +6983,61 @@ a.menu-showcase-button.site-cta-btn {
   gap: 4px;
 }
 
+.admin-chat-panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.admin-chat-panel > details,
+.admin-chat-message {
+  border: 1px solid var(--admin-sidebar-border);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--admin-surface-strong);
+  overflow-wrap: anywhere;
+}
+
+.admin-chat-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-chat-messages {
+  display: grid;
+  gap: 12px;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+
+.admin-chat-message p {
+  white-space: pre-wrap;
+}
+
+.admin-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.admin-chat-panel textarea,
+.admin-chat-panel input,
+.admin-chat-panel select {
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.admin-chat-editor {
+  margin-top: 18px;
+}
+
+.admin-chat-editor label {
+  display: grid;
+  gap: 8px;
+}
+
 .admin-nav-group-toggle {
   display: flex;
   align-items: center;

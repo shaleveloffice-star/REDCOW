@@ -1,0 +1,68 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/admin-guard";
+import { consumeRateLimitAsync } from "@/lib/security/rate-limit";
+import { CHAT_UNCERTAIN, cleanChatText, hasContactDetails } from "@/lib/admin/private-chat-policy";
+import { chatCollection, listChatKnowledge, matchApprovedAnswer, queueChatQuestion } from "@/services/private-chat.service";
+import { getResolvedSeoPageContent } from "@/services/seo-content.service";
+
+function refresh() {
+  revalidatePath("/admin/chat-questions");
+  revalidatePath("/admin/chat-test");
+}
+
+export async function askPrivateChatAction(input: string) {
+  const session = await requireAdmin();
+  const question = cleanChatText(input, 600);
+  if (hasContactDetails(question)) return { ok: false, message: "בדיקה זו מיועדת לשאלות על העסק בלבד. הסירו מספרי טלפון, דוא״ל ופרטים אישיים." };
+  if (!(await consumeRateLimitAsync(`private-chat:${session.email}`, 15, 60_000))) {
+    return { ok: false, message: "נשלחו יותר מדי שאלות. נסו שוב בעוד דקה." };
+  }
+  try {
+    const rows = await listChatKnowledge();
+    const selected = await matchApprovedAnswer(question, rows);
+    if (selected) return { ok: true, message: selected.answer, source: selected.question };
+    await queueChatQuestion(question);
+    refresh();
+    return { ok: true, message: CHAT_UNCERTAIN };
+  } catch {
+    return { ok: false, message: "לא ניתן להשלים את הבדיקה כרגע. בדקו את חיבור Firebase Admin, מפתח OpenAI והרשאות המודל. השאלה לא סומנה כטופלה ולא אושרה." };
+  }
+}
+
+export async function saveChatKnowledgeAction(form: FormData) {
+  const session = await requireAdmin();
+  const question = cleanChatText(form.get("question"), 600);
+  const answer = cleanChatText(form.get("answer"), 3000);
+  const approved = form.get("approve") === "yes";
+  const id = String(form.get("id") || "");
+  if (id && !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) throw new Error("מזהה שאלה לא תקין.");
+  const collection = await chatCollection();
+  const ref = id ? collection.doc(id) : collection.doc();
+  await ref.set({ question, answer, status: approved ? "approved" : "draft",
+    source: "עריכת אדמין", updatedAt: new Date().toISOString(),
+    approvedAt: approved ? new Date().toISOString() : null, approvedBy: approved ? session.email : null }, { merge: true });
+  refresh();
+}
+
+export async function deleteChatKnowledgeAction(id: string) {
+  await requireAdmin();
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id)) throw new Error("מזהה שאלה לא תקין.");
+  await (await chatCollection()).doc(id).delete();
+  refresh();
+}
+
+export async function importChatFaqAction() {
+  await requireAdmin();
+  // Import is explicit and drafts only. Public FAQ approval does not imply chat approval.
+  for (const page of ["home", "about", "menu", "locations", "kosher"] as const) {
+    const content = await getResolvedSeoPageContent("he", page);
+    for (const item of content.faq.items) {
+      if (item.question.trim() && item.answer.trim()) {
+        await queueChatQuestion(cleanChatText(item.question, 600), cleanChatText(item.answer, 3000), `שאלות האתר: ${page}`);
+      }
+    }
+  }
+  refresh();
+}

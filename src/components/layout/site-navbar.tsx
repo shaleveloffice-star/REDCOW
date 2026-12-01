@@ -316,12 +316,14 @@ export function SiteNavbar({
         <nav className="site-navbar-inner" aria-label={t.nav.main}>
           <div className="site-navbar-start">
             <Link
-              href="/"
+              href="/#top"
+              scroll
               className="site-navbar-brand"
               aria-label={t.nav.home}
-              onClick={() => {
-                if (pathname === "/") {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+              onClick={(event) => {
+                if (pathname === "/" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+                  event.preventDefault();
+                  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
                 }
               }}
             >

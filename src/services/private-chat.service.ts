@@ -22,12 +22,32 @@ export async function listChatKnowledge(): Promise<ChatKnowledge[]> {
 export async function queueChatQuestion(question: string, answer = "", source = "בדיקת הצ׳אט") {
   const id = createHash("sha256").update(question.trim().replace(/\s+/g, " ").toLowerCase()).digest("hex");
   const ref = (await chatCollection()).doc(id);
+  const now = new Date().toISOString();
   // create is atomic: repeated questions/imports never overwrite an approved answer.
   try {
-    await ref.create({ question, answer, source, status: answer ? "draft" : "pending",
-      updatedAt: new Date().toISOString(), approvedAt: null, approvedBy: null });
+    await ref.create({
+      question,
+      answer,
+      source,
+      status: answer ? "draft" : "pending",
+      updatedAt: now,
+      approvedAt: null,
+      approvedBy: null
+    });
   } catch (error) {
     if ((error as { code?: number }).code !== 6) throw error;
+    // Same question again: bump pending/draft so it stays visible in the review queue.
+    const existing = await ref.get();
+    if (!existing.exists) return;
+    const data = existing.data() as ChatKnowledge | undefined;
+    if (!data || data.status === "approved") return;
+    await ref.set(
+      {
+        updatedAt: now,
+        ...(answer && !String(data.answer || "").trim() ? { answer, status: "draft" as const } : {})
+      },
+      { merge: true }
+    );
   }
 }
 
@@ -35,7 +55,10 @@ export async function matchApprovedAnswer(question: string, rows: ChatKnowledge[
   const approved = approvedChatEntries(rows);
   if (!approved.length) return null;
   const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) throw new Error("חסר OPENAI_API_KEY בצד השרת. ניתן בינתיים לנהל ולאשר שאלות.");
+  if (!apiKey) {
+    console.error("[private-chat] OPENAI_API_KEY missing; skipping match and queueing for review");
+    return null;
+  }
   const client = new OpenAI({ apiKey, timeout: 20_000, maxRetries: 0 });
   const response = await client.responses.create({
     model: process.env.OPENAI_CHAT_MODEL?.trim() || "gpt-4.1",

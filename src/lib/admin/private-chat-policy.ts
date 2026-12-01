@@ -10,9 +10,12 @@ export function cleanChatText(value: unknown, max: number): string {
   return value.trim();
 }
 
-// No customer identifiers are needed for a private business-information test.
+// Block obvious personal contact sharing — not normal business questions like opening hours.
 export function hasContactDetails(value: string): boolean {
-  return /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(value) || /(?:\d[\s()+.-]*){7,}/.test(value);
+  if (/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(value)) return true;
+  const digits = value.replace(/\D/g, "");
+  // Require a phone-like cluster with enough digits (hours like 12:00-00:00 must not match).
+  return digits.length >= 9 && /(?:\+?\d[\d\s().-]{8,}\d)/.test(value);
 }
 
 export function approvedChatEntries(rows: ChatKnowledge[]) {

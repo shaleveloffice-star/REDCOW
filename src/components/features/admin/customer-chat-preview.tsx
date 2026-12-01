@@ -48,7 +48,13 @@ export function CustomerChatPreview() {
     setMessages(previous => [...previous.slice(-38), { role: "user", text: trimmed }]);
     try {
       const result = await askPrivateChatAction(trimmed);
-      setMessages(previous => [...previous, { role: "assistant", text: result.ok ? result.message : "כרגע לא הצלחתי לבדוק את המידע. אפשר לנסות שוב בעוד רגע." }]);
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          text: result.message || "כרגע לא הצלחתי לבדוק את המידע. אפשר לנסות שוב בעוד רגע."
+        }
+      ]);
     } catch {
       setMessages(previous => [...previous, { role: "assistant", text: "השליחה לא הצליחה. נסו שוב בעוד רגע." }]);
     } finally { inFlight.current = false; setBusy(false); }

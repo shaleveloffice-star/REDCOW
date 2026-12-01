@@ -15,19 +15,39 @@ function refresh() {
 export async function askPrivateChatAction(input: string) {
   const session = await requireAdmin();
   const question = cleanChatText(input, 600);
-  if (hasContactDetails(question)) return { ok: false, message: "בדיקה זו מיועדת לשאלות על העסק בלבד. הסירו מספרי טלפון, דוא״ל ופרטים אישיים." };
+  if (hasContactDetails(question)) {
+    return {
+      ok: false,
+      message: "בדיקה זו מיועדת לשאלות על העסק בלבד. הסירו מספרי טלפון, דוא״ל ופרטים אישיים."
+    };
+  }
   if (!(await consumeRateLimitAsync(`private-chat:${session.email}`, 15, 60_000))) {
     return { ok: false, message: "נשלחו יותר מדי שאלות. נסו שוב בעוד דקה." };
   }
+
+  let selected: Awaited<ReturnType<typeof matchApprovedAnswer>> = null;
   try {
     const rows = await listChatKnowledge();
-    const selected = await matchApprovedAnswer(question, rows);
-    if (selected) return { ok: true, message: selected.answer, source: selected.question };
+    selected = await matchApprovedAnswer(question, rows);
+  } catch (error) {
+    console.error("[private-chat] match failed; queueing question for review", error);
+  }
+
+  if (selected) {
+    return { ok: true, message: selected.answer, source: selected.question };
+  }
+
+  try {
     await queueChatQuestion(question);
     refresh();
     return { ok: true, message: CHAT_UNCERTAIN };
-  } catch {
-    return { ok: false, message: "לא ניתן להשלים את הבדיקה כרגע. בדקו את חיבור Firebase Admin, מפתח OpenAI והרשאות המודל. השאלה לא סומנה כטופלה ולא אושרה." };
+  } catch (error) {
+    console.error("[private-chat] queue failed", error);
+    return {
+      ok: false,
+      message:
+        "לא ניתן לשמור את השאלה לטיפול כרגע. בדקו את חיבור Firebase Admin והרשאות הכתיבה. השאלה לא נשמרה."
+    };
   }
 }
 

@@ -7095,6 +7095,15 @@ a.menu-showcase-button.site-cta-btn {
   outline-offset: 3px;
 }
 
+.admin-chat-last-asked {
+  display: block;
+  margin-top: 8px;
+  color: #626874;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
 .admin-chat-ask-count {
   display: inline-block;
   margin-inline-start: 8px;

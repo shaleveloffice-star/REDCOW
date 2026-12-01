@@ -27,9 +27,7 @@ function normalizeChatKnowledge(id: string, raw: FirebaseFirestore.DocumentData 
     lastAskedAt:
       typeof raw?.lastAskedAt === "string"
         ? raw.lastAskedAt
-        : typeof raw?.updatedAt === "string"
-          ? raw.updatedAt
-          : null
+        : null
   };
 }
 

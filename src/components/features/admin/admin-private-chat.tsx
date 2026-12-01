@@ -11,6 +11,14 @@ import {
 } from "@/server/actions/private-chat.actions";
 import type { ChatKnowledge } from "@/types/private-chat";
 
+function formatAskedAt(value: string | null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return "לא תועד";
+  return new Intl.DateTimeFormat("he-IL", {
+    timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).format(new Date(value));
+}
+
 function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -220,6 +228,10 @@ export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
               <span className="admin-chat-ask-count" title="כמה פעמים נשאלה">
                 נשאלה {row.askCount || 1}×
               </span>
+              <span className="admin-chat-last-asked">
+                נשאלה לאחרונה: <time dateTime={row.lastAskedAt || undefined} dir="ltr">{formatAskedAt(row.lastAskedAt)}</time>
+                {row.lastAskedAt ? " (שעון ישראל)" : ""}
+              </span>
             </span>
           </summary>
           <p className="muted">
@@ -227,7 +239,7 @@ export function AdminChatKnowledge({ rows }: { rows: ChatKnowledge[] }) {
             {" · "}
             עדכון: {new Date(row.updatedAt).toLocaleString("he-IL")}
             {row.lastAskedAt
-              ? ` · נשאלה לאחרונה: ${new Date(row.lastAskedAt).toLocaleString("he-IL")}`
+              ? ` · נשאלה לאחרונה: ${formatAskedAt(row.lastAskedAt)} (שעון ישראל)`
               : null}
           </p>
           <KnowledgeEditor row={row} />

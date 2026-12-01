@@ -79,6 +79,7 @@ test('approval is explicit and saving a draft clears previous approval', async (
 test('provider uses only approved rows and store:false; revoked answer is withheld', async () => {
   let request;
   const load = createLoader({
+    'firebase-admin/firestore': { FieldValue: { increment: n => n } },
     openai: class { responses = { create: async input => { request = input; return { output_text: '{"supported":true,"id":"one"}' }; } }; },
     '@/lib/firebase/admin-runtime': { async getAdminFirestore() { return { collection() { return { doc() { return { async get() { return { exists: true, id: 'one', data: () => ({ ...approved, status: 'draft' }) }; } }; } }; } }; } }
   }, { process: { env: { OPENAI_API_KEY: 'fake-test-key' } } });
@@ -92,9 +93,12 @@ test('provider uses only approved rows and store:false; revoked answer is withhe
 test('queue and FAQ imports never overwrite an existing approved answer', async () => {
   const documents = new Map();
   const load = createLoader({
+    'firebase-admin/firestore': { FieldValue: { increment: n => n } },
     openai: class {},
     '@/lib/firebase/admin-runtime': { async getAdminFirestore() { return { collection() { return { doc(id) { return {
-      async create(value) { if (documents.has(id)) throw { code: 6 }; documents.set(id, value); }
+      async create(value) { if (documents.has(id)) throw { code: 6 }; documents.set(id, value); },
+      async get() { return { exists: documents.has(id), data: () => documents.get(id) }; },
+      async set(value) { documents.set(id, { ...documents.get(id), ...value }); }
     }; } }; } }; } }
   });
   const service = load('@/services/private-chat.service');

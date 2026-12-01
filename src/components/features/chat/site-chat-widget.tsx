@@ -10,6 +10,8 @@ type SiteChatWidgetProps = {
   ask: (question: string) => Promise<{ ok: boolean; message: string }>;
   openByDefault?: boolean;
   notice?: string;
+  hideLauncher?: boolean;
+  onDismiss?: () => void;
 };
 
 const suggestions = ["איפה אתם נמצאים?", "מה שעות הפתיחה?", "יש משלוחים?"];
@@ -17,6 +19,8 @@ const suggestions = ["איפה אתם נמצאים?", "מה שעות הפתיח�
 export function SiteChatWidget({
   ask,
   openByDefault = true,
+  hideLauncher = false,
+  onDismiss,
   notice = "אפשר לשאול על התפריט, הכשרות, השעות וההגעה. בלי פרטים אישיים."
 }: SiteChatWidgetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -77,7 +81,7 @@ export function SiteChatWidget({
 
   return (
     <>
-      <button
+      {!hideLauncher && <button
         ref={launch}
         type="button"
         className="customer-chat-launch"
@@ -85,14 +89,16 @@ export function SiteChatWidget({
         aria-haspopup="dialog"
       >
         <MessageCircle size={22} aria-hidden="true" /> שאלו את SO
-      </button>
+      </button>}
       <dialog
         ref={dialog}
+        dir="rtl"
         className="customer-chat-window"
         aria-labelledby="customer-chat-title"
         onClose={() => {
           setOpen(false);
           launch.current?.focus();
+          onDismiss?.();
         }}
       >
         <div className="customer-chat-frame">

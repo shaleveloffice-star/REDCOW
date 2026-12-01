@@ -23,8 +23,15 @@ export function CustomerChatPreview() {
     if (open && !element?.open) element?.showModal();
     if (!open && element?.open) element.close();
     const previous = document.body.style.overflow;
-    if (open) document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
+    const previousRoot = document.documentElement.style.overflow;
+    if (open) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    }
+    return () => {
+      document.body.style.overflow = previous;
+      document.documentElement.style.overflow = previousRoot;
+    };
   }, [open]);
 
   useEffect(() => {

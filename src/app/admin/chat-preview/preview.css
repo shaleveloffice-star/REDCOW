@@ -28,6 +28,15 @@
 .customer-chat-bubble--assistant { align-self: flex-end; background: #fff; border: 1px solid #e8e8ed; border-start-end-radius: 5px; }
 .customer-chat-speaker { font-size: 10px; opacity: .65; font-weight: 700; }
 .customer-chat-bubble p { margin: 5px 0 0; font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+.customer-chat-bubble--assistant a.seo-inline-link {
+  color: #0071e3;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.customer-chat-bubble--assistant a.seo-inline-link:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+}
 .customer-chat-typing { display: flex; align-items: center; gap: 5px; color: #777; font-size: 12px; padding: 8px; }
 .customer-chat-typing > span:not(.customer-chat-typing-label) { width: 5px; height: 5px; border-radius: 50%; background: #888; animation: customer-chat-pulse 1s ease-in-out infinite alternate; }
 .customer-chat-typing-label { margin-inline-start: 6px; }

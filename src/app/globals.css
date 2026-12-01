@@ -7010,6 +7010,12 @@ a.menu-showcase-button.site-cta-btn {
   overflow-y: auto;
 }
 
+.admin-chat-message a.seo-inline-link {
+  color: #0071e3;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .admin-chat-message p {
   white-space: pre-wrap;
 }

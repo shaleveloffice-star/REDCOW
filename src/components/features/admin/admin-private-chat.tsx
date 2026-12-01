@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AdminMarkdownTextarea } from "@/components/features/admin/admin-markdown-textarea";
 import { askPrivateChatAction, deleteChatKnowledgeAction, importChatFaqAction, saveChatKnowledgeAction } from "@/server/actions/private-chat.actions";
+import { renderInlineMarkdown } from "@/lib/seo-content/inline-markdown";
 import type { ChatKnowledge } from "@/types/private-chat";
 
 export function AdminPrivateChat() {
@@ -14,7 +16,7 @@ export function AdminPrivateChat() {
     <div aria-live="polite" aria-relevant="additions" className="admin-chat-messages">
       {messages.map((message, index) => <article key={index} className="admin-chat-message">
         <strong>השאלה: {message.question}</strong>
-        <p>{message.answer}</p>
+        <p>{renderInlineMarkdown(message.answer)}</p>
         {message.source && <small>תשובה מאושרת: {message.source}</small>}
         {!message.ok && <small>הבדיקה לא הושלמה.</small>}
       </article>)}
@@ -45,23 +47,36 @@ export function AdminPrivateChat() {
 function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [answer, setAnswer] = useState(row?.answer || "");
   return <form className="admin-form admin-chat-editor" onSubmit={async event => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    data.set("answer", answer);
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     data.set("approve", submitter?.value === "yes" ? "yes" : "no");
     setBusy(true); setMessage("");
     try {
       await saveChatKnowledgeAction(data);
       setMessage(data.get("approve") === "yes" ? "התשובה אושרה ונוספה למאגר הצ׳אט." : "נשמרה טיוטה. הבוט לא ישתמש בה עד לאישור.");
-      if (!row) form.reset();
+      if (!row) {
+        form.reset();
+        setAnswer("");
+      }
     } catch { setMessage("השמירה נכשלה. בדקו את החיבור וההרשאות ונסו שוב."); }
     finally { setBusy(false); }
   }}>
     <input type="hidden" name="id" value={row?.id || ""} />
     <label>שאלה<textarea name="question" defaultValue={row?.question || ""} required maxLength={600} rows={2} /></label>
-    <label>תשובה<textarea name="answer" defaultValue={row?.answer || ""} required maxLength={3000} rows={4} /></label>
+    <AdminMarkdownTextarea
+      label="תשובה"
+      value={answer}
+      onChange={setAnswer}
+      required
+      rows={4}
+      placeholder="למשל: אפשר לראות את כל המנות ב[תפריט](/menu)."
+      hint="סמנו טקסט ולחצו «קישור» — למשל לתפריט (/menu), למיקומים (/locations) או לכל עמוד באתר."
+    />
     <p className="muted">שמירת טיוטה מסירה את התשובה מהמאגר הפעיל. אישור חל על הנוסח שנשמר כעת. יש להזין מידע עסקי בלבד.</p>
     <div className="admin-chat-actions">
       <button className="button secondary" disabled={busy} name="approve" value="no">שמירת טיוטה</button>

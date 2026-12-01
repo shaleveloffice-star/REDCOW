@@ -292,6 +292,10 @@ export function buildStaticPageBreadcrumbJsonLd(options: {
   };
 }
 
+function faqAnswerPlainText(text: string): string {
+  return text.trim().replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1");
+}
+
 export function buildFaqPageJsonLd(items: SeoFaqItem[]): JsonLdObject | null {
   const validItems = items.filter((item) => item.question.trim() && item.answer.trim());
   if (validItems.length === 0) {
@@ -306,7 +310,7 @@ export function buildFaqPageJsonLd(items: SeoFaqItem[]): JsonLdObject | null {
       name: item.question.trim(),
       acceptedAnswer: {
         "@type": "Answer",
-        text: item.answer.trim()
+        text: faqAnswerPlainText(item.answer)
       }
     }))
   };

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { askPrivateChatAction } from "@/server/actions/private-chat.actions";
+import { renderInlineMarkdown } from "@/lib/seo-content/inline-markdown";
 
 type Message = { role: "user" | "assistant"; text: string };
 const suggestions = ["איפה אתם נמצאים?", "מה שעות הפתיחה?", "יש משלוחים?"];
@@ -82,7 +83,7 @@ export function CustomerChatPreview() {
           </div>}
           {messages.map((message, index) => <div className={`customer-chat-bubble customer-chat-bubble--${message.role}`} key={index}>
             <span className="customer-chat-speaker">{message.role === "user" ? "אתם" : "SO WHAT"}</span>
-            <p>{message.text}</p>
+            <p>{message.role === "assistant" ? renderInlineMarkdown(message.text) : message.text}</p>
           </div>)}
           {busy && <div className="customer-chat-typing" role="status"><span /><span /><span /><span className="customer-chat-typing-label">בודק את המידע…</span></div>}
         </div>

@@ -129,6 +129,17 @@
   line-height: 1.65;
 }
 
+.site-faq-answer a.seo-inline-link {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-faq-answer a.seo-inline-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
 @media (max-width: 640px) {
   .site-faq-trigger {
     min-height: 64px;

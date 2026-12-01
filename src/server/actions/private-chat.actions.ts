@@ -9,7 +9,7 @@ import { getResolvedSeoPageContent } from "@/services/seo-content.service";
 
 function refresh() {
   revalidatePath("/admin/chat-questions");
-  revalidatePath("/admin/chat-test");
+  revalidatePath("/admin/chat-preview");
 }
 
 export async function askPrivateChatAction(input: string) {

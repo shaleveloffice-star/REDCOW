@@ -104,7 +104,6 @@ const navGroups: NavGroup[] = [
     id: "private-chat",
     label: "צ׳אט AI - בדיקה פרטית",
     items: [
-      { href: "/admin/chat-test", label: "בדיקת הצ׳אט", icon: Mail },
       { href: "/admin/chat-preview", label: "תצוגת צ׳אט ללקוח", icon: Mail },
       { href: "/admin/chat-questions", label: "ניהול שאלות ותשובות", icon: BookOpen }
     ]

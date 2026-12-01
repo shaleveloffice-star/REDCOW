@@ -4,52 +4,12 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AdminMarkdownTextarea } from "@/components/features/admin/admin-markdown-textarea";
 import {
-  askPrivateChatAction,
   deleteChatKnowledgeAction,
   deleteChatKnowledgeBulkAction,
   importChatFaqAction,
   saveChatKnowledgeAction
 } from "@/server/actions/private-chat.actions";
-import { renderInlineMarkdown } from "@/lib/seo-content/inline-markdown";
 import type { ChatKnowledge } from "@/types/private-chat";
-
-export function AdminPrivateChat() {
-  const [question, setQuestion] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [messages, setMessages] = useState<{ question: string; answer: string; source?: string; ok: boolean }[]>([]);
-  return <div className="admin-chat-panel">
-    <p>בדיקה פרטית לאדמין בלבד. כל שאלה נבדקת בפני עצמה מול תשובות מאושרות. אין להזין שמות לקוחות או פרטים אישיים.</p>
-    <p>אין למידה אוטומטית מהשיחה. שאלות ללא תשובה נשמרות ברשימת הטיפול; שאר השיחה נמצאת רק בחלון הזה.</p>
-    <div aria-live="polite" aria-relevant="additions" className="admin-chat-messages">
-      {messages.map((message, index) => <article key={index} className="admin-chat-message">
-        <strong>השאלה: {message.question}</strong>
-        <p>{renderInlineMarkdown(message.answer)}</p>
-        {message.source && <small>תשובה מאושרת: {message.source}</small>}
-        {!message.ok && <small>הבדיקה לא הושלמה.</small>}
-      </article>)}
-    </div>
-    <form className="admin-form" onSubmit={async event => {
-      event.preventDefault();
-      if (busy || !question.trim()) return;
-      const sent = question;
-      setBusy(true);
-      try {
-        const result = await askPrivateChatAction(sent);
-        setMessages(previous => [...previous.slice(-19), { question: sent, answer: result.message, source: "source" in result ? result.source : undefined, ok: result.ok }]);
-        if (result.ok) setQuestion("");
-      } catch {
-        setMessages(previous => [...previous.slice(-19), { question: sent, answer: "השליחה נכשלה. ודאו שאתם מחוברים לאדמין ונסו שוב.", ok: false }]);
-      } finally { setBusy(false); }
-    }}>
-      <label htmlFor="chat-question">שאלת בדיקה</label>
-      <textarea id="chat-question" required maxLength={600} value={question} onChange={event => setQuestion(event.target.value)} rows={3} />
-      <div className="admin-chat-actions">
-        <button className="button" disabled={busy || !question.trim()}>{busy ? "בודק…" : "שליחה לבדיקה"}</button>
-        <button className="button secondary" type="button" disabled={busy} onClick={() => setMessages([])}>ניקוי השיחה בחלון</button>
-      </div>
-    </form>
-  </div>;
-}
 
 function KnowledgeEditor({ row }: { row?: ChatKnowledge }) {
   const [busy, setBusy] = useState(false);

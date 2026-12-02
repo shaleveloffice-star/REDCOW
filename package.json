@@ -14,7 +14,8 @@
     "bootstrap:site-settings": "node scripts/bootstrap-site-settings.mjs",
     "seed:menu": "node scripts/seed-menu.mjs",
     "test": "node --test tests/*.test.cjs",
-    "test:smoke": "node scripts/smoke-local.mjs"
+    "test:smoke": "node scripts/smoke-local.mjs",
+    "check:monthly": "node scripts/monthly-health-check.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.6.1",

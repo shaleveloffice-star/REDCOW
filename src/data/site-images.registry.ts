@@ -51,6 +51,7 @@ export const BURGER_ASSEMBLY_IMAGES = {
 } as const;
 
 export const LOCATION_EXTERIOR_IMAGE = "/images/location/exterior.jpg";
+export const BURGER_RAANANA_HERO_IMAGE = "/images/hero/nb-burger-hero.jpg";
 export const HOME_STORY_IMAGE = "/images/home/story-section-burger.webp";
 export const HOME_SMASH_IMAGE = PLANCHA_SEAR_IMAGE;
 
@@ -157,6 +158,10 @@ export const STATIC_SITE_IMAGE_GROUPS: SiteImageGroup[] = [
     ]
   },
   {
+    title: "המבורגר רעננה - גיבור",
+    items: [item("burger-raanana-hero", "תמונת הרקע", "עמוד המבורגר רעננה (רקע עליון)", BURGER_RAANANA_HERO_IMAGE)]
+  },
+  {
     title: "דף אודות",
     items: [
       item("about-hero", "גיבור", "דף אודות", ABOUT_PAGE_IMAGES.hero),
@@ -165,6 +170,14 @@ export const STATIC_SITE_IMAGE_GROUPS: SiteImageGroup[] = [
       item("about-experience", "חוויה", "דף אודות", ABOUT_PAGE_IMAGES.experience),
       item("about-smoked", "המבורגר מעושן", "דף אודות", ABOUT_PAGE_IMAGES.smoked)
     ]
+  }
+];
+
+/** Burger Raanana landing page only — used in /admin/pages/burger-raanana image editor. */
+export const BURGER_RAANANA_IMAGE_GROUPS: SiteImageGroup[] = [
+  {
+    title: "המבורגר רעננה - גיבור",
+    items: [item("burger-raanana-hero", "תמונת הרקע", "רקע העמוד הראשי", BURGER_RAANANA_HERO_IMAGE)]
   }
 ];
 

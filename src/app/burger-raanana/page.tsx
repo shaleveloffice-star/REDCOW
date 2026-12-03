@@ -5,14 +5,18 @@ import { BurgerRaananaView } from "@/components/features/burger-raanana/burger-r
 import { SiteFooter } from "@/components/layout/site-footer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BUSINESS, branchAddress, getBusinessHoursText, usesDefaultBranchHours } from "@/data/business";
+import { BURGER_RAANANA_HERO_IMAGE } from "@/data/site-images.registry";
 import { getLocalizedMessages } from "@/i18n/get-localized-messages";
 import { getServerLocale } from "@/i18n/get-locale";
 import {
   getCachedActiveOrderLinks,
   getCachedBranches,
   getCachedDeliveryZones,
-  getCachedHomepageMenu
+  getCachedHomepageMenu,
+  getCachedSiteImagesMap
 } from "@/lib/cache/cached-data";
+import { resolveSiteImageUrl } from "@/lib/site-image-url";
+import type { SiteImagesMap } from "@/types/site-images";
 import { ORDER_URL, resolveOrderUrl } from "@/lib/orders";
 import { buildPageMetadata } from "@/lib/seo";
 import { getValidFaqItems } from "@/lib/seo/faq-utils";
@@ -25,11 +29,12 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getServerLocale();
   const copy = BURGER_RAANANA_COPY[locale];
+  const siteImages = await getCachedSiteImagesMap().catch(() => ({} as SiteImagesMap));
   return buildPageMetadata({
     title: copy.metaTitle,
     description: copy.metaDescription,
     path: "/burger-raanana",
-    image: "/images/hero/nb-burger-hero.jpg",
+    image: resolveSiteImageUrl(siteImages, "burger-raanana-hero", BURGER_RAANANA_HERO_IMAGE),
     imageAlt: copy.heroImageAlt,
     locale
   });
@@ -40,11 +45,12 @@ export default async function BurgerRaananaPage() {
   const copy = BURGER_RAANANA_COPY[locale];
   const messages = await getLocalizedMessages(locale);
 
-  const [branches, orderLinks, menuItems, deliveryZones] = await Promise.all([
+  const [branches, orderLinks, menuItems, deliveryZones, siteImages] = await Promise.all([
     getCachedBranches().catch(() => []),
     getCachedActiveOrderLinks().catch(() => []),
     getCachedHomepageMenu().catch(() => []),
-    getCachedDeliveryZones().catch(() => null)
+    getCachedDeliveryZones().catch(() => null),
+    getCachedSiteImagesMap().catch(() => ({} as SiteImagesMap))
   ]);
 
   const branch = branches[0];
@@ -86,6 +92,7 @@ export default async function BurgerRaananaPage() {
           locale={locale}
           messages={messages}
           copy={copy}
+          siteImages={siteImages}
           faq={faq}
           branch={branch}
           orderUrl={orderUrl}

@@ -86,6 +86,7 @@ const navGroups: NavGroup[] = [
       { href: "/admin/pages/home", label: "דף הבית", icon: Home },
       { href: "/admin/pages/about", label: "אודות", icon: Info },
       { href: "/admin/pages/kosher", label: "כשרות", icon: BadgeCheck },
+      { href: "/admin/pages/burger-raanana", label: "המבורגר רעננה", icon: UtensilsCrossed },
       { href: "/admin/pages/locations", label: "מיקומים", icon: MapPin },
       { href: "/admin/pages/privacy", label: "פרטיות", icon: Shield },
       { href: "/admin/pages/terms", label: "תקנון", icon: ScrollText }

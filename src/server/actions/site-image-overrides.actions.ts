@@ -9,7 +9,10 @@ import {
   getAdminMobileImageSpec,
   type AdminImageSpec
 } from "@/data/admin-image-specs";
-import { HOME_PAGE_SITE_IMAGE_GROUPS } from "@/data/site-images.registry";
+import {
+  BURGER_RAANANA_IMAGE_GROUPS,
+  HOME_PAGE_SITE_IMAGE_GROUPS
+} from "@/data/site-images.registry";
 import { requireAdmin } from "@/lib/auth/admin-guard";
 import { CACHE_TAGS } from "@/lib/cache/cached-data";
 import {
@@ -24,7 +27,7 @@ import {
   listSiteImageOverrides,
   upsertSiteImageOverride
 } from "@/services/site-image-overrides.service";
-import type { SiteImageOverride } from "@/types/site-images";
+import type { SiteImageGroup, SiteImageOverride } from "@/types/site-images";
 
 export type HomePageSiteImageAdminItem = {
   id: string;
@@ -61,6 +64,8 @@ function revalidateSiteImages() {
   updateTag(CACHE_TAGS.siteImages);
   revalidatePath("/");
   revalidatePath("/admin/pages/home");
+  revalidatePath("/burger-raanana");
+  revalidatePath("/admin/pages/burger-raanana");
 }
 
 async function requireAdminOrThrow() {
@@ -71,12 +76,13 @@ async function requireAdminOrThrow() {
   }
 }
 
-function buildHomePageSiteImageGroups(
+function buildSiteImageAdminGroups(
+  catalogGroups: SiteImageGroup[],
   overrides: SiteImageOverride[]
 ): HomePageSiteImageAdminGroup[] {
   const overrideById = new Map(overrides.map((entry) => [entry.id, entry]));
 
-  return HOME_PAGE_SITE_IMAGE_GROUPS.map((group) => ({
+  return catalogGroups.map((group) => ({
     title: group.title,
     items: group.items.map((catalogItem) => {
       const override = overrideById.get(catalogItem.id);
@@ -117,7 +123,13 @@ function buildHomePageSiteImageGroups(
 export async function getHomePageSiteImagesAdminData(): Promise<HomePageSiteImageAdminGroup[]> {
   await requireAdminOrThrow();
   const overrides = await listSiteImageOverrides();
-  return buildHomePageSiteImageGroups(overrides);
+  return buildSiteImageAdminGroups(HOME_PAGE_SITE_IMAGE_GROUPS, overrides);
+}
+
+export async function getBurgerRaananaSiteImagesAdminData(): Promise<HomePageSiteImageAdminGroup[]> {
+  await requireAdminOrThrow();
+  const overrides = await listSiteImageOverrides();
+  return buildSiteImageAdminGroups(BURGER_RAANANA_IMAGE_GROUPS, overrides);
 }
 
 export async function saveSiteImageOverrideAction(input: {

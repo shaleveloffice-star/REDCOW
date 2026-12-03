@@ -176,6 +176,7 @@ const SITE_IMAGE_SPECS: Record<string, AdminImageSpec> = {
   },
   "location-exterior": { ...WIDE_MEDIA, note: "חזית / מיקום" },
   "about-hero": FULL_BLEED,
+  "burger-raanana-hero": FULL_BLEED,
   "about-classic": CARD_SQUARE,
   "about-fries": CARD_SQUARE,
   "about-experience": WIDE_MEDIA,
@@ -207,6 +208,7 @@ export function getAdminImageSpec(id: string): AdminImageSpec {
 export function getAdminMobileImageSpec(id: string): AdminImageSpec {
   if (
     id === "hero-burger" ||
+    id === "burger-raanana-hero" ||
     id === "location-exterior" ||
     id.startsWith("atmosphere-")
   ) {

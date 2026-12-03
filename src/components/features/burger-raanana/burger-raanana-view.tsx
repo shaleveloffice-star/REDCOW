@@ -1,9 +1,10 @@
-import Image from "next/image";
 import { UtensilsCrossed } from "lucide-react";
 
 import { TrackedAnchor, TrackedLink } from "@/components/analytics/tracked-click";
 import { HomeMenuShowcaseSection } from "@/components/features/home/home-menu-showcase-section";
 import { MenuBreadcrumbs } from "@/components/features/menu/menu-breadcrumbs";
+import { SiteImageOverlay } from "@/components/shared/site-image-overlay";
+import { ResponsiveSiteImage } from "@/components/shared/responsive-site-image";
 import { SeoFaqSection, type SeoFaqContent } from "@/components/shared/seo-faq-section";
 import {
   IconArrowUpRight,
@@ -13,15 +14,20 @@ import {
   IconPhone
 } from "@/components/shared/site-icons";
 import { branchAddress, branchMapsUrl, usesDefaultBranchHours } from "@/data/business";
+import { BURGER_RAANANA_HERO_IMAGE } from "@/data/site-images.registry";
 import type { Locale } from "@/i18n/config";
 import { getDirection } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages";
+import { pickSiteImageMediaStyle } from "@/lib/site-image-media-style";
+import { pickSiteImageOverlay } from "@/lib/site-image-overlay";
+import { resolveSiteImagePair } from "@/lib/site-image-url";
 import type { Branch, MenuItem } from "@/types/content";
+import type { SiteImagesMap } from "@/types/site-images";
 
 import type { BurgerRaananaCopy } from "./burger-raanana-copy";
 import styles from "./burger-raanana.module.css";
 
-const HERO_IMAGE = "/images/hero/nb-burger-hero.jpg";
+const HERO_IMAGE_ID = "burger-raanana-hero";
 
 type DeliveryZone = { name: string; areasNote?: string };
 
@@ -29,6 +35,7 @@ type BurgerRaananaViewProps = {
   locale: Locale;
   messages: Messages;
   copy: BurgerRaananaCopy;
+  siteImages?: SiteImagesMap;
   faq: SeoFaqContent;
   branch?: Branch;
   orderUrl: string;
@@ -42,6 +49,7 @@ export function BurgerRaananaView({
   locale,
   messages: t,
   copy,
+  siteImages,
   faq,
   branch,
   orderUrl,
@@ -53,18 +61,23 @@ export function BurgerRaananaView({
   const mapsUrl = branchMapsUrl(branch);
   const address = branchAddress(branch, locale);
   const defaultHours = usesDefaultBranchHours(branch);
+  const hero = resolveSiteImagePair(siteImages, HERO_IMAGE_ID, BURGER_RAANANA_HERO_IMAGE);
 
   return (
     <div className={styles.page} dir={getDirection(locale)}>
       <section className={styles.hero} aria-labelledby="burger-raanana-title">
-        <Image
-          src={HERO_IMAGE}
-          alt={copy.heroImageAlt}
-          fill
-          priority
-          sizes="100vw"
-          className={styles.heroImage}
-        />
+        {hero.desktop ? (
+          <ResponsiveSiteImage
+            desktopSrc={hero.desktop}
+            mobileSrc={hero.mobile}
+            alt={copy.heroImageAlt}
+            className={styles.heroImage}
+            loading="eager"
+            fetchPriority="high"
+            style={pickSiteImageMediaStyle(siteImages, HERO_IMAGE_ID)}
+          />
+        ) : null}
+        <SiteImageOverlay overlay={pickSiteImageOverlay(siteImages, HERO_IMAGE_ID)} />
         <div className={styles.heroShade} aria-hidden="true" />
 
         <div className={styles.shell}>
@@ -114,6 +127,37 @@ export function BurgerRaananaView({
               <li key={badge}>{badge}</li>
             ))}
           </ul>
+
+          <dl className={styles.meta}>
+            <div className={styles.metaItem}>
+              <dt>{t.location.locationHeading}</dt>
+              <dd>{address}</dd>
+            </div>
+            <div className={styles.metaItem}>
+              <dt>{t.location.hoursHeading}</dt>
+              <dd>
+                {defaultHours ? (
+                  <>
+                    <span>
+                      {t.location.days.sunThu} <span dir="ltr">{t.location.hours.sunThu}</span>
+                    </span>
+                    <br />
+                    <span>
+                      {t.location.days.sat} <span dir="ltr">{t.location.hours.sat}</span>
+                    </span>
+                  </>
+                ) : (
+                  branch?.openingHours
+                )}
+              </dd>
+            </div>
+            {phone ? (
+              <div className={styles.metaItem}>
+                <dt>{copy.phoneTitle}</dt>
+                <dd dir="ltr">{phone}</dd>
+              </div>
+            ) : null}
+          </dl>
         </div>
       </section>
 

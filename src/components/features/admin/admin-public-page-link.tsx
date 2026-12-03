@@ -17,6 +17,7 @@ const PUBLIC_PAGE_BY_ADMIN_PATH: Record<string, PublicPageTarget> = {
   "/admin/pages/home": HOME,
   "/admin/pages/about": { href: "/about", label: "אודות" },
   "/admin/pages/kosher": { href: "/kosher", label: "כשרות" },
+  "/admin/pages/burger-raanana": { href: "/burger-raanana", label: "המבורגר רעננה" },
   "/admin/pages/locations": { href: "/locations", label: "מיקומים" },
   "/admin/pages/privacy": { href: "/privacy-policy", label: "מדיניות פרטיות" },
   "/admin/pages/terms": { href: "/terms", label: "תקנון" }

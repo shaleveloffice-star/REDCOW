@@ -133,8 +133,9 @@ function isRaAnanaAhuzaTypo(address: string, city: string): boolean {
 
 export function isPrimaryRaAnanaBranch(branch?: Branch): boolean {
   if (!branch) return true;
-  const city = branch.city.trim();
-  const address = branch.address.trim();
+  // Stored branch docs may miss fields; never let one bad record crash the list.
+  const city = (branch.city ?? "").trim();
+  const address = (branch.address ?? "").trim();
   if (city !== BUSINESS.address.addressLocality) return false;
   return (
     address === BUSINESS.address.streetAddress ||

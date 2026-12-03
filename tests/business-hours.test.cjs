@@ -26,11 +26,13 @@ test('legacy stored branch hours resolve to Saturday 19:00 without overwriting c
     'א׳–ה׳ 11:00–00:00 · שישי סגור · שבת 20:00–00:00',
     'Sun–Thu 11:00–00:00 · Friday closed · Sat 20:00–00:00',
     'Dim–Jeu 11:00–00:00 · Vendredi fermé · Sam 20:00–00:00'
-  ].map((openingHours, index) => ({ id: `primary-${index}`, openingHours }));
-  const custom = { id: 'custom', openingHours: 'Special hours' };
+  ].map((openingHours, index) => ({ id: `primary-${index}`, name: `Branch ${index}`, isActive: true, openingHours }));
+  const custom = { id: 'custom', name: 'Custom', isActive: true, openingHours: 'Special hours' };
   const load = createLoader({
     '@/lib/firebase/firestore-store': { createFirestoreCollectionStore: () => ({
-      getAll: async () => [...oldSchedules, custom], getById: async id => oldSchedules.find(branch => branch.id === id)
+      getAll: async () => [...oldSchedules, custom],
+      getById: async id => oldSchedules.find(branch => branch.id === id),
+      save: async branch => branch
     }) },
     '@/lib/firebase/local-stores': { localBranchesStore: {} }
   });

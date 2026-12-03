@@ -53,7 +53,7 @@ type CategoryIntentPatch = {
 
 const HE_PAGE_INTENT: Partial<Record<SeoPageId, PageIntentPatch>> = {
   home: {
-    metaTitle: "SO WHAT | המבורגר ברעננה",
+    metaTitle: "המבורגר ברעננה | SO WHAT",
     metaDescription:
       "מחפשים המבורגר ברעננה או המבורגר רעננה? SO WHAT באחוזה 96 - מסעדה כשרה ברעננה עם המבורגרים מבשר טרי הנטחן במקום, ארוחות ותוספות.",
     faq: {

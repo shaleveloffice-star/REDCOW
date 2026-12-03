@@ -62,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: `${SITE_NAME} | המבורגר ברעננה`,
+    title: `המבורגר ברעננה | ${SITE_NAME}`,
     description: DEFAULT_DESCRIPTION,
     icons: {
       icon: [

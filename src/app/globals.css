@@ -3281,6 +3281,11 @@ body:not(:has(.admin-layout)) main#main-content:not(:has(.hero)):not(:has(.menu-
   }
 }
 
+/* Keep the location line visually unchanged now that it is a real heading. */
+body:not(:has(.admin-layout)) .hero-location-heading {
+  font-weight: 400;
+}
+
 .hero-location-heading {
   margin: 0;
   padding: 0;

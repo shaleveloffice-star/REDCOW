@@ -26,6 +26,7 @@ const PUBLIC_ROUTES: SitemapEntryInput[] = [
   { path: "/careers", changeFrequency: "monthly", priority: 0.5 },
   { path: "/chat", changeFrequency: "weekly", priority: 0.55 },
   { path: "/kosher", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/burger-raanana", changeFrequency: "monthly", priority: 0.8 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/accessibility", changeFrequency: "yearly", priority: 0.3 }

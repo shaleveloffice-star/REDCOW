@@ -127,7 +127,7 @@ export function HeroSection({
           <h1 className="hero-caption-title" dir="ltr">
             {t.hero.captionTitle}
           </h1>
-          <p className="hero-location-heading">{t.hero.srTitle}</p>
+          <h2 className="hero-location-heading">{t.hero.srTitle}</h2>
         </div>
       </div>
     </section>

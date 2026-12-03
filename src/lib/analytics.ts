@@ -13,6 +13,7 @@ export type AnalyticsSource =
   | "home"
   | "home_location"
   | "locations"
+  | "burger_raanana"
   | "home_menu_showcase"
   | "home_social"
   | "footer";

@@ -1,4 +1,5 @@
 import { SiteChromeOffsetSync } from "@/components/layout/site-chrome-offset-sync";
+import { FloatingChatButton } from "@/components/features/chat/floating-chat-button";
 import { FloatingLanguageButton } from "@/components/layout/floating-language-button";
 import { SiteHeaderClient } from "@/components/layout/site-header-client";
 import { PageTransitionLoader } from "@/components/layout/page-transition-loader";
@@ -44,7 +45,9 @@ export function SiteChrome({
       </div>
       {children}
       <div data-nosnippet style={{ display: "contents" }}>
-        <FloatingLanguageButton />
+        <FloatingLanguageButton>
+          <FloatingChatButton />
+        </FloatingLanguageButton>
       </div>
     </>
   );

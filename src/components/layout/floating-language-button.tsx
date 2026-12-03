@@ -9,7 +9,7 @@ import { LOCALE_ACCESSIBLE_NAMES, LOCALE_LABELS, LOCALES, type Locale } from "@/
 const LANGUAGE_PREVIEW_INTERVAL = 5000;
 const MAX_LANGUAGE_PREVIEW_RUNS = 4;
 
-export function FloatingLanguageButton() {
+export function FloatingLanguageButton({ children }: { children?: React.ReactNode } = {}) {
   const { locale, setLocale, messages } = useLocale();
   const [open, setOpen] = useState(false);
   const [rolling, setRolling] = useState(false);
@@ -120,6 +120,8 @@ export function FloatingLanguageButton() {
           {LOCALE_LABELS[open ? locale : LOCALES[previewIndex]]}
         </span>
       </button>
+      {/* Extra FAB (chat) — CSS order places it visually above the language button. */}
+      {children}
     </div>
   );
 }

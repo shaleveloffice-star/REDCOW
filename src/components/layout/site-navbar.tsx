@@ -25,8 +25,6 @@ import { resolveSiteNavLinks } from "@/lib/navigation/site-nav";
 import { resolveOrderUrl } from "@/lib/orders";
 import type { OrderLink, SiteNavItemId } from "@/types/content";
 import careersStyles from "./careers-links.module.css";
-import { MobileChatButton } from "@/components/features/chat/mobile-chat-button";
-
 export type MagazineNavStory = {
   title: string;
   slug: string;
@@ -84,8 +82,7 @@ function CtaButtons({
   onMenuClick,
   orderLabel,
   menuLabel,
-  className,
-  showChat = false
+  className
 }: {
   onOrderClick: () => void;
   orderHref: string;
@@ -93,11 +90,9 @@ function CtaButtons({
   orderLabel: string;
   menuLabel: string;
   className: string;
-  showChat?: boolean;
 }) {
   return (
     <div className={className} dir="ltr">
-      {showChat && <MobileChatButton />}
       <a
         href={orderHref}
         className="site-cta-btn site-cta-btn--solid"
@@ -505,7 +500,6 @@ export function SiteNavbar({
       <CtaButtons
         className="site-cta site-cta--mobile"
         key={pathname}
-        showChat={pathname !== "/chat" && !isOpen}
         orderHref={deliveryUrl}
         onOrderClick={() => trackOrder("mobile_sticky_cta")}
         onMenuClick={() => trackEvent("menu_open", { source: "mobile_sticky_cta" })}

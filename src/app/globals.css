@@ -12525,48 +12525,58 @@ body:not(:has(.admin-layout)) button:focus-visible {
   .floating-lang-glass .floating-lang-toggle { transition: none; transform: none; }
 }
 
-/* Floating mobile action dock: retains the existing light surface and actions. */
-.site-mobile-chat { display: none; }
+/* Floating chat launcher — first item of the language FAB column, so it sits right above the language button. */
+.floating-chat {
+  order: -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-chat-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.floating-chat-label { display: none; }
+@media (min-width: 768px) {
+  .floating-chat { padding: 0 22px 0 18px; }
+  .floating-chat-label { display: inline; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .floating-chat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+}
+body:not(:has(.admin-layout)) .floating-chat:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #111111, 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-chat { transition: none; }
+  .floating-chat:hover { transform: none; }
+}
 
+/* Floating mobile action dock: retains the existing light surface and actions. */
 @media (max-width: 767px) {
-  .site-cta--mobile .site-mobile-chat {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 50%;
-    transform: translateX(-50%);
-    display: grid;
-    place-items: center;
-    width: calc((100% - 24px) / 4);
-    min-height: 44px;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    box-sizing: border-box;
-    border-radius: 999px;
-    background: #fff;
-    color: #66666e;
-    text-decoration: none;
-    text-align: center;
-    font-family: var(--font-body);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.35;
-    box-shadow: 0 4px 18px rgb(0 0 0 / 14%);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .site-cta--mobile .site-mobile-chat::before {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    border: 1px solid #c2c2c8;
-    border-radius: 999px;
-    pointer-events: none;
-  }
-  .site-cta--mobile .site-mobile-chat span { white-space: nowrap; }
-  .site-cta--mobile .site-mobile-chat:focus-visible {
-    outline: 2px solid #66666e;
-    outline-offset: 3px;
-  }
   .site-cta.site-cta--mobile {
     left: 12px;
     right: 12px;

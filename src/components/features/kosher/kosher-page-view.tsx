@@ -13,7 +13,7 @@ type KosherPageViewProps = {
   seoContent: ResolvedSeoPageContent;
 };
 
-const KOSHER_CERTIFICATE_SRC = "/images/kosher/sowhat-kosher-certificate-2026-10-31.jpg";
+const KOSHER_CERTIFICATE_SRC = "/images/kosher/sowhat-kosher-certificate-2026-12-06.jpg";
 
 export async function KosherPageView({ seoContent }: KosherPageViewProps) {
   const locale = await getServerLocale();
@@ -55,7 +55,7 @@ export async function KosherPageView({ seoContent }: KosherPageViewProps) {
             <img
               src={KOSHER_CERTIFICATE_SRC}
               alt={messages.kosherPage.certificateAlt}
-              width={960}
+              width={721}
               height={1280}
               loading="lazy"
               decoding="async"

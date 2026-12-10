@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { resolveOrderUrl } from "@/lib/orders";
 import { isSafePublicHref } from "@/lib/security/safe-url";
 
 /** Matches images first (`![alt](url)`), then links (`[label](url)`). */
@@ -56,7 +57,10 @@ export function renderInlineMarkdown(text: string): ReactNode {
         nodes.push(full);
       }
     } else {
-      const href = (linkHref ?? "").trim();
+      const rawHref = (linkHref ?? "").trim();
+      const href = /^https:\/\/orders\.beecommcloud\.com(?:[\/#?]|$)/i.test(rawHref)
+        ? resolveOrderUrl(rawHref)
+        : rawHref;
       if (linkLabel && href && isSafePublicHref(href)) {
         nodes.push(
           <SafeInlineLink key={`${match.index}-${href}`} href={href}>

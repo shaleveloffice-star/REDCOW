@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { resolveOrderUrl } from "@/lib/orders";
 import { resolveImageAlt } from "@/lib/image-alt";
 import { convertStorySectionType, flipSplitSectionType } from "@/lib/stories/convert-section-type";
 import { STORY_SECTION_TYPE_LABELS as SECTION_TYPE_LABELS } from "@/lib/stories/section-type-labels";
@@ -366,7 +367,10 @@ function renderSection(
                   {section.label.trim() || "תווית כפתור"}
                 </span>
               ) : (
-                <Link href={section.href} className="story-cta-link">
+                <Link
+                  href={/^https:\/\/orders\.beecommcloud\.com(?:[\/#?]|$)/i.test(section.href.trim()) ? resolveOrderUrl(section.href) : section.href}
+                  className="story-cta-link"
+                >
                   {section.label}
                 </Link>
               )}

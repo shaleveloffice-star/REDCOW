@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { getDefaultSeoPageFields } from "@/data/seo-content-defaults";
+import { isLegacyBeecommOrderUrl, resolveOrderUrl, rewriteLegacyBeecommUrlsInText } from "@/lib/orders";
 import { splitParagraphs } from "@/lib/seo-content/paragraphs";
 import { normalizeLocationHoursCopy } from "@/lib/business-hours-copy";
 import type {
@@ -46,11 +47,16 @@ function pickFaqBlock(
 
 /** CTA is optional: only explicit CMS text is used — never invent from defaults. */
 function pickCta(stored: SeoCtaBlock | undefined): SeoCtaBlock {
+  const buttonHref = stored?.buttonHref?.trim() || undefined;
   return {
     title: stored?.title?.trim() || undefined,
-    body: stored?.body?.trim() || undefined,
+    body: stored?.body ? rewriteLegacyBeecommUrlsInText(stored.body.trim()) : undefined,
     buttonLabel: stored?.buttonLabel?.trim() || undefined,
-    buttonHref: stored?.buttonHref?.trim() || undefined
+    buttonHref: buttonHref
+      ? isLegacyBeecommOrderUrl(buttonHref)
+        ? resolveOrderUrl(buttonHref)
+        : buttonHref
+      : undefined
   };
 }
 
@@ -97,12 +103,23 @@ function resolveCategorySeoFields(
       : pickText(undefined, categoryIntros[categoryId]);
   const bottomContent = pickText(stored?.bottomContent, defaultCategory?.bottomContent);
 
+  const faq = pickFaqBlock(stored?.faq, defaultCategory?.faq ?? EMPTY_FAQ);
   return {
     metaTitle: pickText(stored?.metaTitle, defaultCategory?.metaTitle),
-    metaDescription: pickText(stored?.metaDescription, defaultCategory?.metaDescription),
-    introduction,
-    bottomContent,
-    faq: pickFaqBlock(stored?.faq, defaultCategory?.faq ?? EMPTY_FAQ),
+    metaDescription: rewriteLegacyBeecommUrlsInText(
+      pickText(stored?.metaDescription, defaultCategory?.metaDescription)
+    ),
+    introduction: rewriteLegacyBeecommUrlsInText(introduction),
+    bottomContent: rewriteLegacyBeecommUrlsInText(bottomContent),
+    faq: {
+      ...faq,
+      lead: rewriteLegacyBeecommUrlsInText(faq.lead),
+      items: faq.items.map((item) => ({
+        ...item,
+        question: rewriteLegacyBeecommUrlsInText(item.question),
+        answer: rewriteLegacyBeecommUrlsInText(item.answer)
+      }))
+    },
     cta: pickCta(stored?.cta)
   };
 }
@@ -135,23 +152,50 @@ export function resolveSeoPageContent(
   const source = stored ?? {};
 
   const hoursCopy = pageId === "locations" ? normalizeLocationHoursCopy : (text: string) => text;
-  const introduction = hoursCopy(pickText(source.introduction, defaults.introduction));
-  const bottomContent = hoursCopy(pickText(source.bottomContent, defaults.bottomContent));
+  const scrub = (text: string) => rewriteLegacyBeecommUrlsInText(hoursCopy(text));
+  const introduction = scrub(pickText(source.introduction, defaults.introduction));
+  const bottomContent = scrub(pickText(source.bottomContent, defaults.bottomContent));
   const faq = pickFaqBlock(source.faq, defaults.faq);
-  const categoryIntros = pickCategoryIntros(source.categoryIntros, defaults.categoryIntros);
+  const categoryIntros = Object.fromEntries(
+    Object.entries(pickCategoryIntros(source.categoryIntros, defaults.categoryIntros)).map(
+      ([key, value]) => [key, rewriteLegacyBeecommUrlsInText(value)]
+    )
+  );
 
   return {
     metaTitle: pickText(source.metaTitle, defaults.metaTitle),
-    metaDescription: hoursCopy(pickText(source.metaDescription, defaults.metaDescription)),
+    metaDescription: scrub(pickText(source.metaDescription, defaults.metaDescription)),
     sectionTitle: pickText(source.sectionTitle, defaults.sectionTitle),
     introduction,
     introductionParagraphs: splitParagraphs(introduction),
     bottomContent,
     bottomParagraphs: splitParagraphs(bottomContent),
-    faq: { ...faq, items: faq.items.map(item => ({ ...item, answer: hoursCopy(item.answer) })) },
+    faq: {
+      ...faq,
+      lead: rewriteLegacyBeecommUrlsInText(faq.lead),
+      items: faq.items.map((item) => ({
+        ...item,
+        question: rewriteLegacyBeecommUrlsInText(item.question),
+        answer: scrub(item.answer)
+      }))
+    },
     cta: pickCta(source.cta),
-    smashStory: pickStoryBlock(source.smashStory, defaults.smashStory),
-    grindingStory: pickStoryBlock(source.grindingStory, defaults.grindingStory),
+    smashStory: (() => {
+      const block = pickStoryBlock(source.smashStory, defaults.smashStory);
+      return {
+        ...block,
+        introductionParagraphs: block.introductionParagraphs.map(rewriteLegacyBeecommUrlsInText),
+        bottomParagraphs: block.bottomParagraphs.map(rewriteLegacyBeecommUrlsInText)
+      };
+    })(),
+    grindingStory: (() => {
+      const block = pickStoryBlock(source.grindingStory, defaults.grindingStory);
+      return {
+        ...block,
+        introductionParagraphs: block.introductionParagraphs.map(rewriteLegacyBeecommUrlsInText),
+        bottomParagraphs: block.bottomParagraphs.map(rewriteLegacyBeecommUrlsInText)
+      };
+    })(),
     categoryIntros,
     categoryPages: buildCategoryPagesMap(source, categoryIntros, defaults)
   };

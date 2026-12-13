@@ -33,3 +33,12 @@ export function resolveOrderUrl(value?: string | null): string {
   }
   return ORDER_URL;
 }
+
+/** Rewrite legacy Beecomm order URLs embedded in CMS/markdown copy to Deeper. */
+export function rewriteLegacyBeecommUrlsInText(text: string): string {
+  if (!text || !/orders\.beecommcloud\.com/i.test(text)) return text;
+  return text.replace(
+    /https:\/\/orders\.beecommcloud\.com[^\s)\]"'<>]*/gi,
+    ORDER_URL
+  );
+}

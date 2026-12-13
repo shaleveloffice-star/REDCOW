@@ -228,3 +228,71 @@ export function getCategoryIntro(
 export function getMenuSeoIntroParagraphs(content: ResolvedSeoPageContent): string[] {
   return content.introductionParagraphs;
 }
+
+/** Final pass after CMS/intent merge so stored Beecomm order URLs never reach the page. */
+export function scrubResolvedSeoBeecommUrls(
+  content: ResolvedSeoPageContent
+): ResolvedSeoPageContent {
+  const scrubFaq = (faq: ResolvedSeoPageContent["faq"]) => ({
+    ...faq,
+    kicker: rewriteLegacyBeecommUrlsInText(faq.kicker),
+    title: rewriteLegacyBeecommUrlsInText(faq.title),
+    lead: rewriteLegacyBeecommUrlsInText(faq.lead),
+    items: faq.items.map((item) => ({
+      ...item,
+      question: rewriteLegacyBeecommUrlsInText(item.question),
+      answer: rewriteLegacyBeecommUrlsInText(item.answer)
+    }))
+  });
+  const scrubCta = (cta: ResolvedSeoPageContent["cta"]) => {
+    const buttonHref = cta.buttonHref?.trim();
+    return {
+      ...cta,
+      title: cta.title ? rewriteLegacyBeecommUrlsInText(cta.title) : cta.title,
+      body: cta.body ? rewriteLegacyBeecommUrlsInText(cta.body) : cta.body,
+      buttonHref: buttonHref
+        ? isLegacyBeecommOrderUrl(buttonHref)
+          ? resolveOrderUrl(buttonHref)
+          : buttonHref
+        : cta.buttonHref
+    };
+  };
+  const scrubStory = (block: ResolvedSeoStoryBlock): ResolvedSeoStoryBlock => ({
+    ...block,
+    title: rewriteLegacyBeecommUrlsInText(block.title),
+    introductionParagraphs: block.introductionParagraphs.map(rewriteLegacyBeecommUrlsInText),
+    bottomParagraphs: block.bottomParagraphs.map(rewriteLegacyBeecommUrlsInText)
+  });
+
+  return {
+    ...content,
+    metaDescription: rewriteLegacyBeecommUrlsInText(content.metaDescription),
+    introduction: rewriteLegacyBeecommUrlsInText(content.introduction),
+    introductionParagraphs: content.introductionParagraphs.map(rewriteLegacyBeecommUrlsInText),
+    bottomContent: rewriteLegacyBeecommUrlsInText(content.bottomContent),
+    bottomParagraphs: content.bottomParagraphs.map(rewriteLegacyBeecommUrlsInText),
+    faq: scrubFaq(content.faq),
+    cta: scrubCta(content.cta),
+    smashStory: scrubStory(content.smashStory),
+    grindingStory: scrubStory(content.grindingStory),
+    categoryIntros: Object.fromEntries(
+      Object.entries(content.categoryIntros).map(([key, value]) => [
+        key,
+        rewriteLegacyBeecommUrlsInText(value)
+      ])
+    ),
+    categoryPages: Object.fromEntries(
+      Object.entries(content.categoryPages).map(([key, page]) => [
+        key,
+        {
+          ...page,
+          metaDescription: rewriteLegacyBeecommUrlsInText(page.metaDescription),
+          introduction: rewriteLegacyBeecommUrlsInText(page.introduction),
+          bottomContent: rewriteLegacyBeecommUrlsInText(page.bottomContent),
+          faq: scrubFaq(page.faq),
+          cta: scrubCta(page.cta)
+        }
+      ])
+    )
+  };
+}

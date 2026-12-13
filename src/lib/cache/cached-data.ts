@@ -168,7 +168,7 @@ export function getCachedResolvedSeoPageContent(locale: string, pageId: string) 
       pageId === "menu" ? "menu-intent-slug-v1" : "v0",
       "sowhat-compliance-v2",
       "grinding-story-v1",
-      "deeper-order-urls-v1"
+      "deeper-order-urls-v2"
     ],
     {
       revalidate: CACHE_REVALIDATE_SECONDS.slow,

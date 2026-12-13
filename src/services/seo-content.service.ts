@@ -1,6 +1,9 @@
 import type { Locale } from "@/i18n/config";
 import { buildCategorySeoMenuPatch, pickCategorySeoFields } from "@/lib/seo-content/admin-category-seo";
-import { resolveSeoPageContent } from "@/lib/seo-content/resolve-seo-content";
+import {
+  resolveSeoPageContent,
+  scrubResolvedSeoBeecommUrls
+} from "@/lib/seo-content/resolve-seo-content";
 import { applySeoIntentOverrides } from "@/data/seo-intent-map";
 import { mergeSeoPageFields } from "@/lib/seo-content/sanitize-seo-storage";
 import { revalidateSeoContentCache } from "@/lib/seo-content/revalidate-seo-cache";
@@ -13,7 +16,9 @@ export async function getStoredSeoPageFields(locale: Locale, pageId: SeoPageId):
 }
 export async function getResolvedSeoPageContent(locale: Locale, pageId: SeoPageId): Promise<ResolvedSeoPageContent> {
   const stored = await getStoredSeoPageFields(locale, pageId);
-  return applySeoIntentOverrides(locale, pageId, resolveSeoPageContent(locale, pageId, stored), stored);
+  return scrubResolvedSeoBeecommUrls(
+    applySeoIntentOverrides(locale, pageId, resolveSeoPageContent(locale, pageId, stored), stored)
+  );
 }
 export async function saveSeoPageFields(locale: Locale, pageId: SeoPageId, fields: SeoPageFieldsInput): Promise<SeoLocaleBundle> {
   return updateSeoLocaleBundle(locale, current => ({ ...current, pages: { ...current.pages, [pageId]: fields }, updatedAt: new Date().toISOString() }));

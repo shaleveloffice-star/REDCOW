@@ -2,6 +2,7 @@
 
 import { IconClose } from "@/components/shared/site-icons";
 import { transparencyToOpacity } from "@/lib/announcement-popup/theme";
+import { isLegacyBeecommOrderUrl, resolveOrderUrl } from "@/lib/orders";
 import { isSafePublicHref } from "@/lib/security/safe-url";
 import type { AnnouncementPopupConfig } from "@/types/content";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
@@ -74,8 +75,13 @@ export function AnnouncementPopupDialog({
   ctaFallbackLabel = "הבנתי"
 }: AnnouncementPopupDialogProps) {
   const paragraphs = useMemo(() => splitBody(config.body ?? ""), [config.body]);
-  const safeHref =
-    config.ctaHref?.trim() && isSafePublicHref(config.ctaHref) ? config.ctaHref.trim() : "";
+  const rawHref = config.ctaHref?.trim() ?? "";
+  const resolvedHref = rawHref
+    ? isLegacyBeecommOrderUrl(rawHref)
+      ? resolveOrderUrl(rawHref)
+      : rawHref
+    : "";
+  const safeHref = resolvedHref && isSafePublicHref(resolvedHref) ? resolvedHref : "";
   const showImage = config.imagePosition !== "none" && Boolean(config.imageUrl?.trim());
   const isBackgroundImage = config.imagePosition === "background";
   const showInlineImage = showImage && !isBackgroundImage;

@@ -1,6 +1,7 @@
 import { createFirestoreDocumentStore } from "@/lib/firebase/firestore-store";
 import { localAnnouncementPopupStore } from "@/lib/firebase/local-stores";
 import { defaultAnnouncementPopupConfig } from "@/data/announcement-popup-defaults";
+import { isLegacyBeecommOrderUrl, resolveOrderUrl } from "@/lib/orders";
 import type {
   AnnouncementPopupConfig,
   AnnouncementPopupCtaAlign,
@@ -70,7 +71,11 @@ export function normalizeAnnouncementPopupConfig(
     title: String(raw.title ?? defaults.title).trim(),
     body: String(raw.body ?? defaults.body).trim(),
     ctaLabel: String(raw.ctaLabel ?? defaults.ctaLabel).trim() || defaults.ctaLabel,
-    ctaHref: String(raw.ctaHref ?? "").trim(),
+    ctaHref: (() => {
+      const href = String(raw.ctaHref ?? "").trim();
+      // Remap stored Beecomm CTAs to Deeper without rewriting other safe links.
+      return href && isLegacyBeecommOrderUrl(href) ? resolveOrderUrl(href) : href;
+    })(),
     ctaOpenInNewTab: Boolean(raw.ctaOpenInNewTab),
     textAlign: asTextAlign(raw.textAlign),
     ctaAlign: asCtaAlign(raw.ctaAlign),

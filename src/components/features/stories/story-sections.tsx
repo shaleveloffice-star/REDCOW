@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { resolveOrderUrl } from "@/lib/orders";
+import { isLegacyBeecommOrderUrl, resolveOrderUrl } from "@/lib/orders";
 import { resolveImageAlt } from "@/lib/image-alt";
 import { convertStorySectionType, flipSplitSectionType } from "@/lib/stories/convert-section-type";
 import { STORY_SECTION_TYPE_LABELS as SECTION_TYPE_LABELS } from "@/lib/stories/section-type-labels";
@@ -368,7 +368,7 @@ function renderSection(
                 </span>
               ) : (
                 <Link
-                  href={/^https:\/\/orders\.beecommcloud\.com(?:[\/#?]|$)/i.test(section.href.trim()) ? resolveOrderUrl(section.href) : section.href}
+                  href={isLegacyBeecommOrderUrl(section.href.trim()) ? resolveOrderUrl(section.href) : section.href}
                   className="story-cta-link"
                 >
                   {section.label}

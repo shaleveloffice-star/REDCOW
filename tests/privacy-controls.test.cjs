@@ -2,10 +2,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createLoader, memoryStore, storageStubs } = require('./helpers.cjs');
 
-test('order fallback replaces placeholders and retains the Beecomm hash', () => {
-  const { resolveOrderUrl, ORDER_URL } = createLoader()('@/lib/orders');
+test('order fallback replaces placeholders and legacy Beecomm with Deeper', () => {
+  const { resolveOrderUrl, ORDER_URL, isLegacyBeecommOrderUrl } = createLoader()('@/lib/orders');
   for (const value of [undefined, '', '/menu', 'https://example.com/pickup', 'javascript:alert(1)']) assert.equal(resolveOrderUrl(value), ORDER_URL);
-  assert.equal(new URL(ORDER_URL).hash, '#/sites/p-0/6a7ac77d3d4361a6e57caa87');
+  assert.equal(ORDER_URL, 'https://orders.deeper.cloud/sowhat.burger');
+  assert.equal(resolveOrderUrl('https://orders.beecommcloud.com/#/sites/p-0/6a7ac77d3d4361a6e57caa87'), ORDER_URL);
+  assert.equal(isLegacyBeecommOrderUrl('https://orders.beecommcloud.com/#/sites/p-0/6a7ac77d3d4361a6e57caa87'), true);
   assert.equal(resolveOrderUrl('https://orders.example.org/real'), 'https://orders.example.org/real');
 });
 

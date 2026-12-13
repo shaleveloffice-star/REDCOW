@@ -229,7 +229,7 @@ export function getPrivacyContentHe(): LegalDocument {
               "Google Analytics 4 - מדידת שימוש באתר",
               "Firebase / Firestore - שמירת הרשמות למועדון ותוכן האתר",
               "Instagram - הצגת תוכן מוטמע מהרשת החברתית",
-              "Resend - משלוח מיילים שיווקיים לנמענים שהסכימו; Beecomm - מערכת הזמנות חיצונית",
+              "Resend - משלוח מיילים שיווקיים לנמענים שהסכימו; Deeper - מערכת הזמנות חיצונית",
               "Google Maps - מפה מוטמעת וקישור ניווט; טעינת המפה מעבירה מידע טכני לספק",
               "Vercel - אחסון האתר ומדיה"
             ]

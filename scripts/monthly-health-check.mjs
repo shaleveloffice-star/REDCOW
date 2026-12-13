@@ -97,7 +97,7 @@ const manual = [
   'Vercel Blob: נפח אחסון וקבצים לא בשימוש',
   'Google Search Console: אין שגיאות אינדוקס/404 חדשות',
   'Google Business Profile: פרטים, שעות ותגובות לביקורות',
-  'Beecomm: קישור ההזמנות פעיל ותקין',
+  'Deeper: קישור ההזמנות פעיל ותקין',
   'Instagram / TikTok / Facebook: חשבונות פעילים והקישורים באתר נכונים',
   'דומיין: תאריך פקיעה רחוק, הרשומות ב-DNS לא השתנו',
   'GitHub / Bitbucket: גיבוי קוד מעודכן'

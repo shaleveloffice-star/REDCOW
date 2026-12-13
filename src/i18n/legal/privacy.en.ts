@@ -229,7 +229,7 @@ export function getPrivacyContentEn(): LegalDocument {
               "Google Analytics 4 - measuring website use",
               "Firebase / Firestore - storing club registrations and website content",
               "Instagram - displaying embedded social content",
-              "Resend - marketing email delivery to consenting recipients; Beecomm - external ordering system",
+              "Resend - marketing email delivery to consenting recipients; Deeper - external ordering system",
               "Google Maps - embedded map and navigation link; loading the map shares technical information with the provider",
               "Vercel - hosting the website and media"
             ]

@@ -208,7 +208,7 @@ export const getCachedAnnouncementPopup = unstable_cache(
     const { getAnnouncementPopup } = await import("@/services/announcement-popup.service");
     return getAnnouncementPopup();
   },
-  [CACHE_TAGS.announcementPopup, "v1", "sowhat-compliance-v2"],
+  [CACHE_TAGS.announcementPopup, "v2-deeper", "sowhat-compliance-v2"],
   { revalidate: CACHE_REVALIDATE_SECONDS.slow, tags: [CACHE_TAGS.announcementPopup] }
 );
 

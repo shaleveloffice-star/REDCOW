@@ -3559,7 +3559,7 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
   }
 
   .hero-caption {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 
   .hero-caption-inner {
@@ -3567,15 +3567,16 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
   }
 
   .hero-location-heading {
-    /* Keep the location line with the title, above the floating controls. */
     position: relative;
-    top: -66px;
+    top: 0;
     font-size: 15px;
   }
 
+  body:has(#hero .hero-caption-title) .floating-lang {
+    bottom: calc(132px + clamp(36px, 14vw, 100px) + env(safe-area-inset-bottom, 0px));
+  }
+
   .hero-caption-title {
-    position: relative;
-    top: -72px;
     white-space: nowrap;
     font-size: clamp(36px, 14vw, 100px);
     letter-spacing: 0.025em;

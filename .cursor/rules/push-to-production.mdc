@@ -1,0 +1,8 @@
+---
+description: Treat a user request to push as a request to publish to the live site
+alwaysApply: true
+---
+
+# Publishing changes
+
+When the user asks to push ("פוש", "תעשה פוש", "push"), commit the relevant changes, push them to `main`, and publish them to the live site. Verify that the live site shows the changes.

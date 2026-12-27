@@ -3329,7 +3329,8 @@ body:not(:has(.admin-layout)) .hero-location-heading {
 .hero-caption-title {
   margin: 0;
   color: #ffffff;
-  font-family: var(--font-oswald), "Oswald", sans-serif;
+  font-family: var(--font-hero-display), "Arial Narrow", sans-serif;
+  max-width: 100%;
   font-size: var(--type-display-hero);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -3341,10 +3342,11 @@ body:not(:has(.admin-layout)) .hero-location-heading {
   text-shadow: 0 1px 1px rgb(0 0 0 / 20%), 0 10px 28px rgb(0 0 0 / 28%);
 }
 
-/* Beat global [class*="-title"] bold so the hero stays medium weight */
+/* Use the display font's native weight without synthetic bolding. */
 body:not(:has(.admin-layout)) .hero-caption-title,
 body:not(:has(.admin-layout)) h1.hero-caption-title {
-  font-weight: 500;
+  font-weight: 400;
+  font-synthesis: none;
 }
 
 /* Header CTAs — desktop in navbar, mobile sticky bottom */
@@ -3565,17 +3567,19 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
   }
 
   .hero-location-heading {
-    /* Bring only the location line closer to the sticky ordering bar. */
+    /* Keep the location line with the title, above the floating controls. */
     position: relative;
-    top: 28px;
+    top: -66px;
     font-size: 15px;
   }
 
   .hero-caption-title {
+    position: relative;
+    top: -72px;
     white-space: nowrap;
-    font-size: clamp(36px, 11vw, 52px);
-    letter-spacing: -0.025em;
-    line-height: 1.05;
+    font-size: clamp(36px, 14vw, 100px);
+    letter-spacing: 0.025em;
+    line-height: 1;
   }
 
   .site-navbar-inner {
@@ -3664,7 +3668,7 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
   }
 
   .hero-caption-title {
-    font-size: clamp(32px, 10.5vw, 44px);
+    font-size: 13vw;
   }
 
   .site-cta--mobile {
@@ -3697,9 +3701,9 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
   }
 
   .hero-caption-title {
-    font-size: clamp(56px, 6.5vw, 92px);
-    letter-spacing: -0.022em;
-    line-height: 1.02;
+    font-size: clamp(64px, 8.3vw, 104px);
+    letter-spacing: 0.035em;
+    line-height: 1;
     padding-inline-end: 0;
   }
 
@@ -3733,8 +3737,8 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
   }
 
   .hero-caption-title {
-    font-size: clamp(72px, 5.8vw, 96px);
-    letter-spacing: -0.025em;
+    font-size: clamp(96px, 8vw, 144px);
+    letter-spacing: 0.035em;
     line-height: 1;
     padding-inline-end: 0;
   }

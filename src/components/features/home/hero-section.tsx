@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Bebas_Neue } from "next/font/google";
 
 import { useLocale, useTranslations } from "@/components/providers/locale-provider";
 import { ResponsiveSiteImage } from "@/components/shared/responsive-site-image";
@@ -15,6 +16,13 @@ import { DECORATIVE_IMAGE_ALT } from "@/lib/image-alt";
 import { menuImageMediaStyle } from "@/lib/menu/image-zoom";
 import type { SiteImageFocus } from "@/lib/site-image-focus";
 import { MOBILE_HERO, resolveHeroVideo } from "@/lib/hero-video";
+
+const heroFont = Bebas_Neue({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-hero-display",
+  display: "swap"
+});
 
 /** Single hero asset — used on mobile and desktop (responsive CSS handles layout). */
 export const HERO_BURGER_IMAGE = `${HOME_HERO_IMAGE}?v=${HERO_IMAGE_VERSION}`;
@@ -63,7 +71,7 @@ export function HeroSection({
   const showMobileHeroVideo = Boolean(imageSrc);
 
   return (
-    <section id="hero" className="hero hero--cinematic hero--premier hero--solid" aria-label="SO WHAT?">
+    <section id="hero" className="hero hero--cinematic hero--premier hero--solid" aria-label={t.hero.captionTitle}>
       {isVideo && video.poster ? <link rel="preload" as="image" href={video.poster} fetchPriority="high" /> : null}
       <div className={`hero-burger${showMobileHeroVideo || isVideo ? " hero-burger--video" : ""}`}>
         {!imageSrc ? null : isVideo ? (
@@ -124,7 +132,7 @@ export function HeroSection({
 
       <div className="hero-caption">
         <div className="hero-caption-inner" dir={captionDir}>
-          <h1 className="hero-caption-title" dir="ltr">
+          <h1 className={`hero-caption-title ${heroFont.variable}`} dir="ltr">
             {t.hero.captionTitle}
           </h1>
           <h2 className="hero-location-heading">{t.hero.srTitle}</h2>

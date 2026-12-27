@@ -51,7 +51,7 @@ export const en: Messages = {
   hero: {
     tagline: "Simply a good burger.",
     captionKicker: "",
-    captionTitle: "SO WHAT?",
+    captionTitle: "SO WHAT BURGER",
     menuCta: "View Menu",
     orderCta: "Order Now",
     scroll: "Scroll",

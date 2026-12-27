@@ -3574,6 +3574,28 @@ body:not(:has(.admin-layout)) h1.hero-caption-title {
 
   body:has(#hero .hero-caption-title) .floating-lang {
     bottom: calc(132px + clamp(36px, 14vw, 100px) + env(safe-area-inset-bottom, 0px));
+    transform: translate3d(0, 0, 0);
+    transition: transform 800ms cubic-bezier(0.37, 0, 0.18, 1);
+  }
+
+  body:has(#hero .hero-caption-title) .floating-lang[data-past-hero="true"] {
+    transform: translate3d(
+      0,
+      max(
+        0px,
+        calc(
+          132px + clamp(36px, 14vw, 100px) + env(safe-area-inset-bottom, 0px) -
+            (var(--site-mobile-cta-height, 84px) + 16px)
+        )
+      ),
+      0
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body:has(#hero .hero-caption-title) .floating-lang {
+      transition: none;
+    }
   }
 
   .hero-caption-title {

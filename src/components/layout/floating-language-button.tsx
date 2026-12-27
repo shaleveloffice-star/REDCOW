@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useLocale } from "@/components/providers/locale-provider";
@@ -11,6 +12,7 @@ const MAX_LANGUAGE_PREVIEW_RUNS = 4;
 
 export function FloatingLanguageButton({ children }: { children?: React.ReactNode } = {}) {
   const { locale, setLocale, messages } = useLocale();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(() => LOCALES.indexOf(locale));
@@ -73,6 +75,72 @@ export function FloatingLanguageButton({ children }: { children?: React.ReactNod
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let frame = 0;
+    let passed = false;
+
+    const update = () => {
+      frame = 0;
+      const title = document.querySelector<HTMLElement>("#hero .hero-caption-title");
+      if (!title || !mobile.matches) {
+        passed = false;
+        delete root.dataset.pastHero;
+        return;
+      }
+
+      const caption = title.parentElement ?? title;
+      const captionBottom = caption.getBoundingClientRect().bottom;
+      const bar = document.querySelector<HTMLElement>(".site-cta--mobile");
+      const barTop = bar?.getBoundingClientRect().top || window.innerHeight;
+      const loweredTop = barTop - 16 - root.offsetHeight;
+
+      // Use separate thresholds to avoid switching back and forth near the boundary.
+      if (!passed && captionBottom <= loweredTop - 8) {
+        passed = true;
+      } else if (passed && captionBottom > loweredTop + 24) {
+        passed = false;
+      }
+
+      if (passed) root.dataset.pastHero = "true";
+      else delete root.dataset.pastHero;
+    };
+
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("pageshow", scheduleUpdate);
+    mobile.addEventListener("change", scheduleUpdate);
+
+    // The page content can change after the route itself has changed.
+    const observer = new MutationObserver(() => {
+      const hasTitle = Boolean(document.querySelector("#hero .hero-caption-title"));
+      if (hasTitle !== hadTitle) {
+        hadTitle = hasTitle;
+        scheduleUpdate();
+      }
+    });
+    let hadTitle = Boolean(document.querySelector("#hero .hero-caption-title"));
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("pageshow", scheduleUpdate);
+      mobile.removeEventListener("change", scheduleUpdate);
+    };
+  }, [pathname]);
 
   const selectLocale = (code: Locale) => {
     setLocale(code);

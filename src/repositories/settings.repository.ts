@@ -18,14 +18,14 @@ const orderLinksStore = createFirestoreCollectionStore("orderLinks", localOrderL
   seed: mockOrderLinks
 });
 
-function withCanonicalBusinessEmail(settings: SiteSettings): SiteSettings {
-  if (settings.email === BUSINESS.email) return settings;
-  return { ...settings, email: BUSINESS.email };
+function withCanonicalBusinessIdentity(settings: SiteSettings): SiteSettings {
+  if (settings.email === BUSINESS.email && settings.siteName === BUSINESS.fullName) return settings;
+  return { ...settings, email: BUSINESS.email, siteName: BUSINESS.fullName };
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   const raw = await siteSettingsStore.get();
-  const settings = withCanonicalBusinessEmail(raw);
+  const settings = withCanonicalBusinessIdentity(raw);
   if (raw.email !== BUSINESS.email) {
     try {
       await siteSettingsStore.save(settings);
@@ -37,7 +37,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 }
 
 export async function saveSiteSettings(input: SiteSettings): Promise<SiteSettings> {
-  return siteSettingsStore.save(withCanonicalBusinessEmail(input));
+  return siteSettingsStore.save(withCanonicalBusinessIdentity(input));
 }
 
 export async function getOrderLinks(): Promise<OrderLink[]> {

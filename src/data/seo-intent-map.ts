@@ -53,9 +53,9 @@ type CategoryIntentPatch = {
 
 const HE_PAGE_INTENT: Partial<Record<SeoPageId, PageIntentPatch>> = {
   home: {
-    metaTitle: "המבורגר ברעננה | SO WHAT",
+    metaTitle: "SO WHAT BURGER | המבורגר ברעננה | כשר",
     metaDescription:
-      "מחפשים המבורגר ברעננה או המבורגר רעננה? SO WHAT באחוזה 96 - מסעדה כשרה ברעננה עם המבורגרים מבשר טרי הנטחן במקום, ארוחות ותוספות.",
+      "SO WHAT BURGER - המבורגר ברעננה מבשר טרי שנטחן במקום, בכשרות רבנות רעננה. המבורגרים וסמאש שמכינים לאחר ההזמנה, באחוזה 96. לישיבה במקום, משלוח או איסוף עצמי.",
     faq: {
       kicker: "FAQ",
       title: "שאלות נפוצות",

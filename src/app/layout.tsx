@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { BUSINESS } from "@/data/business";
 import { Archivo_Black, Assistant, Oswald } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
@@ -62,7 +63,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: `המבורגר ברעננה | ${SITE_NAME}`,
+    applicationName: SITE_NAME,
+    title: `המבורגר ברעננה | ${BUSINESS.name}`,
     description: DEFAULT_DESCRIPTION,
     icons: {
       icon: [

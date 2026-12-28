@@ -201,8 +201,8 @@ test('metadata and structured data use the new brand/domain even with legacy CMS
     assert.equal(meta.openGraph.images[0].url, 'https://www.sowhat.co.il/images/og.jpg');
     const ld = load('@/lib/seo/json-ld');
     for (const schema of [ld.buildOrganizationJsonLd(), ld.buildRestaurantJsonLd(), ld.buildWebSiteJsonLd()]) {
-      assert.equal(schema.name, 'SO WHAT');
-      assert.equal(schema.alternateName, 'SO WHAT BURGER');
+      assert.equal(schema.name, 'SO WHAT BURGER');
+      assert.equal(schema.alternateName, 'SO WHAT');
       assert.equal(new URL(schema.url).origin, seo.SITE_URL);
     }
   }

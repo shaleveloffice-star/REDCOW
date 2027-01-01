@@ -4,7 +4,7 @@ import type { OrderLink, SiteSettings } from "@/types/content";
 const now = "2026-05-17T07:00:00.000Z";
 
 export const mockSiteSettings: SiteSettings = {
-  siteName: BUSINESS.name,
+  siteName: BUSINESS.fullName,
   seoTitle: `${BUSINESS.name} | המבורגרים, גריל ואווירה`,
   seoDescription: `${BUSINESS.name} מגישה המבורגרים, תוספות וארוחות בשר באווירה חמה.`,
   heroMediaType: "video",

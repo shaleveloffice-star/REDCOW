@@ -52,8 +52,8 @@ export function buildOrganizationJsonLd(): JsonLdObject {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    name: BUSINESS.name,
-    alternateName: BUSINESS.fullName,
+    name: BUSINESS.fullName,
+    alternateName: BUSINESS.name,
     url: absoluteUrl("/"),
     logo: {
       "@type": "ImageObject",
@@ -75,8 +75,8 @@ export function buildWebSiteJsonLd(): JsonLdObject {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
-    name: BUSINESS.name,
-    alternateName: BUSINESS.fullName,
+    name: BUSINESS.fullName,
+    alternateName: BUSINESS.name,
     url: absoluteUrl("/"),
     publisher: { "@id": `${SITE_URL}/#organization` }
   };
@@ -87,8 +87,8 @@ export function buildRestaurantJsonLd(branch?: Branch): JsonLdObject {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     "@id": `${SITE_URL}/#restaurant`,
-    name: BUSINESS.name,
-    alternateName: BUSINESS.fullName,
+    name: BUSINESS.fullName,
+    alternateName: BUSINESS.name,
     url: absoluteUrl("/"),
     email: BUSINESS.email,
     image: absoluteUrl(DEFAULT_OG_IMAGE),
@@ -188,7 +188,7 @@ export function buildProductJsonLd(
     description,
     brand: {
       "@type": "Brand",
-      name: BUSINESS.name
+      name: BUSINESS.fullName
     },
     url: absoluteUrl(`/menu/${options.slug}`),
     offers: {

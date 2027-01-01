@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 
 // Canonicals must never switch back to the former brand, localhost or a preview host.
 export const SITE_URL = BUSINESS.website;
-export const SITE_NAME = BUSINESS.name;
+export const SITE_NAME = BUSINESS.fullName;
 export const DEFAULT_OG_IMAGE = "/images/hero/nb-burger-hero.webp";
 
 export const OG_LOCALE: Record<Locale, string> = {

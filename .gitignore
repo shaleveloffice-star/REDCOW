@@ -1,4 +1,7 @@
 .next/
+/.codex-worktrees/
+/.codex-attachments/
+/.tmp-prev4.txt
 node_modules/
 out/
 dist/
